@@ -125,7 +125,7 @@ def train_compare(analytes=None):
         report["models"][a]={"winner":winner,"metrics":metrics,"samples":int(len(y)),"levels":list(levels)}
     if not report["models"]:
         details="; ".join(report.get("skipped",{}).values()) or "ยังไม่มีข้อมูลครบ"
-        raise ValueError("ยังไม่มีชนิดสารใดมีภาพครบทุกระดับ 0-4: "+details)
+        raise ValueError("ยังไม่มีชนิดสารใดมีภาพครบทุกระดับอ้างอิง: "+details)
     REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     return report
 
