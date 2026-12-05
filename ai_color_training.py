@@ -45,10 +45,6 @@ def _features(image):
             result.extend([float(np.mean(channel)),float(np.std(channel))])
     return np.asarray(result,dtype=np.float32)
 
-def _cnn_input(image):
-    crop=cv2.cvtColor(_roi(image),cv2.COLOR_BGR2RGB)
-    return cv2.resize(crop,(IMAGE_SIZE,IMAGE_SIZE),interpolation=cv2.INTER_AREA).astype(np.float32)/255.0
-
 def save_sample(analyte,level,raw):
     if analyte not in ANALYTES or level not in LEVELS_BY_ANALYTE[analyte]: raise ValueError("ชนิดสารหรือระดับสีไม่ถูกต้อง")
     image=_decode(raw)
