@@ -489,6 +489,26 @@ def ai_color_sample():
         return jsonify(ok=False, error='บันทึกภาพตัวอย่างไม่สำเร็จ'), 500
 
 
+
+@app.post('/api/ai-color/augment')
+@login_required
+def ai_color_augment():
+    payload = request.get_json(silent=True) or {}
+    selected = str(payload.get('analyte') or 'all')
+    analytes = None if selected == 'all' else [selected]
+    if analytes and selected not in ('pH', 'N', 'P', 'K'):
+        return jsonify(ok=False, error='ชนิดสารไม่ถูกต้อง'), 400
+    try:
+        from ai_color_training import augment_dataset, dataset_summary
+        result = augment_dataset(analytes=analytes, target_per_level=5)
+        return jsonify(ok=True, result=result, dataset=dataset_summary())
+    except ValueError as exc:
+        return jsonify(ok=False, error=str(exc)), 400
+    except Exception:
+        app.logger.exception('AI color dataset augmentation failed')
+        return jsonify(ok=False, error='สร้างภาพตัวอย่างอัตโนมัติไม่สำเร็จ'), 500
+
+
 @app.post('/api/ai-color/train')
 @login_required
 def ai_color_train():
