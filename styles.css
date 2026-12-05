@@ -620,3 +620,42 @@ body.login-body { background:linear-gradient(135deg,#eaf2ed,#f5f7f5); }
 .login-card h1 { color:var(--msa-ink); }
 .login-card .auth-tab.active { background:var(--msa-green); color:#fff; }
 @media (max-width:760px) { .primary-nav { display:none; } .farm-topbar { gap:8px; } }
+
+
+/* Header utilities: live Thai date/time, signed-in account and logout */
+.farm-topbar { gap:16px; }
+.header-tools { display:flex; align-items:center; justify-content:flex-end; gap:16px; margin-left:auto; min-width:0; }
+.header-clock { display:flex; flex-direction:column; align-items:flex-end; gap:1px; min-width:0; }
+.header-clock-label,.header-account small { color:#74867d; font-size:10px; line-height:1.3; }
+.header-clock time { color:#244b39; font-size:12px; font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.header-account { display:flex; align-items:center; gap:8px; min-width:0; padding-left:14px; border-left:1px solid var(--msa-border,#dce6df); }
+.header-account-icon { width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; border-radius:50%; background:#eaf3ed; font-size:17px; }
+.header-account > span:last-child { display:flex; flex-direction:column; min-width:0; }
+.header-account strong { max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#1d4936; font-size:13px; font-weight:700; }
+.header-logout { border:1px solid #d7e3dc; border-radius:9px; padding:9px 13px; background:#f7faf8; color:#315b47; font:600 12px 'Kanit',sans-serif; cursor:pointer; white-space:nowrap; }
+.header-logout:hover { background:#eaf3ed; border-color:#b9d1c2; }
+@media(max-width:980px) {
+  .farm-topbar { gap:10px; }
+  .header-tools { gap:9px; }
+  .header-clock time { font-size:10px; }
+  .header-account { padding-left:9px; }
+  .header-account strong { max-width:105px; }
+  .header-logout { padding:8px 10px; }
+}
+@media(max-width:760px) {
+  .farm-topbar { height:auto; min-height:72px; flex-wrap:wrap; padding:10px 14px; }
+  .farm-topbar .brand { flex:1 1 auto; min-width:150px; }
+  .header-tools { order:2; flex:1 1 100%; justify-content:space-between; margin:0; padding-top:9px; border-top:1px solid var(--msa-border,#dce6df); }
+  .header-clock { align-items:flex-start; }
+  .header-clock time { white-space:normal; font-size:11px; }
+  .header-account { margin-left:auto; }
+  .header-logout { font-size:11px; }
+  .mobile-menu { order:1; }
+}
+@media(max-width:420px) {
+  .header-clock-label,.header-account small { font-size:9px; }
+  .header-clock time { max-width:155px; line-height:1.35; }
+  .header-account-icon { width:29px; height:29px; flex-basis:29px; }
+  .header-account strong { max-width:90px; font-size:11px; }
+  .header-logout { padding:7px 8px; }
+}
