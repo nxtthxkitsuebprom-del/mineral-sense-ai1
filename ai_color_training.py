@@ -93,7 +93,11 @@ def train_compare(analytes=None):
     report={"models":{},"minimum_per_level":MIN_PER_CLASS}
     for a in (analytes or ANALYTES):
         if a not in ANALYTES: raise ValueError("ชนิดสารไม่ถูกต้อง")
-        x,xi,y=_load(a)
+        try:
+            x,xi,y=_load(a)
+        except ValueError as exc:
+            report.setdefault("skipped",{})[a]=str(exc)
+            continue
         xt,xv,yt,yv,it,iv=train_test_split(x,y,xi,test_size=.2,random_state=42,stratify=y)
         candidates={}
         estimators={
@@ -114,6 +118,9 @@ def train_compare(analytes=None):
             if name=="cnn": c["model"].save(MODELS/f"{a}_cnn.keras")
             else: joblib.dump(c["model"],MODELS/f"{a}_{name}.joblib")
         report["models"][a]={"winner":winner,"metrics":metrics,"samples":int(len(y))}
+    if not report["models"]:
+        details="; ".join(report.get("skipped",{}).values()) or "ยังไม่มีข้อมูลครบ"
+        raise ValueError("ยังไม่มีชนิดสารใดมีภาพครบทุกระดับ 0-4: "+details)
     REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     return report
 
