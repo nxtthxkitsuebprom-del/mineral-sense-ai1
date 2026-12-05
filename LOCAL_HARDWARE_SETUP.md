@@ -41,7 +41,7 @@ python app.py
 
 ## 2) ย้ายไปรันบน Raspberry Pi 5
 
-ติดตั้ง dependencies จาก `requirements.txt` แล้วกำหนด `.env` เช่น:
+ติดตั้ง dependencies จาก `requirements.txt` และ `requirements-hardware.txt` แล้วกำหนด `.env` เช่น:
 
 ```dotenv
 ENABLE_LOCAL_HARDWARE=1
