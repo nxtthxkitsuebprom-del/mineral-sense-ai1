@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>เครื่องวิเคราะห์แร่ธาตุในดิน | Soil Nutrient Analyzer</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/gemini_advisor_styles.css">
   <link rel="stylesheet" href="/v2-theme.css">
-</head>
+<link rel="stylesheet" href="/camera-integration.css"></head>
 <body class="farm-page">
 <header class="topbar farm-topbar"><a class="brand" href="/dashboard"><span class="brand-icon">🌱</span><span>เครื่องวิเคราะห์แร่ธาตุในดิน<small>SOIL NUTRIENT ANALYZER</small></span></a><details class="mobile-menu"><summary aria-label="เปิดเมนู"><span class="menu-icon">☰</span><span>เมนู</span></summary><nav><a class="nav-link active" href="/dashboard">หน้าหลัก</a><a class="nav-link" href="/knowledge">ความรู้เกษตร</a><a class="nav-link" href="/account">บัญชีผู้ใช้</a><button class="nav-logout" data-logout>ออกจากระบบ</button></nav></details></header>
 <main class="farm-main">
@@ -32,6 +32,19 @@
   </p>
 </section>
  
+<section class="farm-panel live-camera-panel" id="live-camera-panel">
+ <div class="panel-title"><span>📷</span><div><p class="eyebrow">V2 LIVE CAMERA · ROI COLOR DETECTION</p><h2>ภาพสดจากกล้องตรวจวิเคราะห์</h2><p class="muted">Arduino ควบคุมลำดับตรวจ pH → N → P → K</p></div><span class="camera-live-pill" id="camera-live-pill">กำลังตรวจสอบกล้อง</span></div>
+ <div class="camera-dashboard-grid">
+  <div class="camera-feed-wrap"><img id="camera-live-feed" src="/video_feed" alt="ภาพสดจากกล้องตรวจจับสี" loading="eager"><div class="camera-feed-overlay" id="camera-feed-overlay">รอภาพจากกล้อง...</div></div>
+  <div class="camera-info-column">
+   <div class="camera-info-card"><span>สถานะกล้อง</span><strong id="camera-state">กำลังเชื่อมต่อ...</strong></div>
+   <div class="camera-info-card"><span>ตำแหน่งตรวจปัจจุบัน</span><strong id="camera-detect-label">รอ Arduino เริ่มลำดับตรวจ</strong></div>
+   <div class="camera-info-card"><span>สถานะการตรวจจับ</span><strong id="camera-detect-state">รอเริ่มตรวจ</strong></div>
+   <div class="camera-info-card"><span>ผลอ่านล่าสุด</span><strong id="camera-last-result">ยังไม่มีผลตรวจ</strong></div>
+   <p class="camera-error" id="camera-error" role="status"></p>
+  </div>
+ </div>
+</section>
 <section class="nutrient-grid farm-nutrients" id="nutrient-grid">
 <article class="nutrient-card ph"><div class="nutrient-top"><span class="nutrient-symbol">⚗️</span><span class="tag">ความเป็นกรด-ด่าง</span></div><h3>pH</h3><div class="big-value" data-value="pH"></div><p class="color-readout" data-color-label="pH">ค่าความเป็นกรด-ด่าง</p><div class="meter"><i data-meter="pH"></i></div><p class="card-foot">ช่วงอ้างอิงเบื้องต้น 0–14</p></article>
 <article class="nutrient-card n"><div class="nutrient-top"><span class="nutrient-symbol">🌿</span><span class="tag">ช่วยสร้างใบและลำต้น</span></div><h3>N <small>ไนโตรเจน</small></h3><div class="big-value" data-value="N"></div><p class="color-readout" data-color-label="N">ค่าไนโตรเจน</p><div class="meter"><i data-meter="N"></i></div><p class="card-foot">หน่วยตามชุดสอบเทียบจริง</p></article>
@@ -119,5 +132,14 @@
 <script src="/app.js"></script>
  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="/chatbot.js" defer></script>
+<script>
+(()=>{const $=id=>document.getElementById(id),feed=$('camera-live-feed'),overlay=$('camera-feed-overlay'),put=(id,v)=>{const e=$(id);if(e)e.textContent=v??'—';};
+if(feed){feed.addEventListener('load',()=>{if(overlay)overlay.hidden=true;});feed.addEventListener('error',()=>{if(overlay){overlay.hidden=false;overlay.textContent='ยังไม่สามารถรับภาพจากกล้องได้';}});}
+async function refresh(){try{const r=await fetch('/api/camera/status',{cache:'no-store'});if(!r.ok)throw Error('อ่านสถานะกล้องไม่ได้');const d=await r.json();
+put('camera-state',d.available?'กล้องพร้อมทำงาน':(d.enabled?'กำลังรอภาพจากกล้อง':'ยังไม่เปิดใช้งาน'));put('camera-detect-label',d.label||'รอ Arduino เริ่มลำดับตรวจ');put('camera-detect-state',d.detecting?'กำลังวิเคราะห์สีใน ROI':(d.scan_active?'รอตำแหน่งหลอดถัดไป':'รอเริ่มตรวจ'));
+put('camera-last-result',d.last_result?((d.last_result.level||d.last_result.type||'')+' · '+Number(d.last_result.value).toFixed(2)):'ยังไม่มีผลตรวจ');put('camera-error',d.error||'');put('camera-live-pill',d.enabled?(d.serial_connected?'ARDUINO CONNECTED':'CAMERA ENABLED'):'LOCAL CAMERA OFF');
+if(!d.enabled&&overlay){overlay.hidden=false;overlay.textContent='ตั้งค่า ENABLE_LOCAL_HARDWARE=1 เพื่อเปิดกล้องในเครื่อง';}if(d.enabled&&feed&&feed.dataset.requested!=='1'){feed.dataset.requested='1';feed.src='/video_feed';}
+}catch(e){put('camera-state','เชื่อมต่อสถานะไม่ได้');put('camera-error',e.message);}}refresh();window.setInterval(refresh,1500);})();
+</script>
 </body>
 </html>
