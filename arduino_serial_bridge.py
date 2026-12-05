@@ -200,6 +200,8 @@ class ArduinoBridge:
         while not self.stop_event.is_set():
             try:
                 with serial.Serial(self.port, self.baud, timeout=0.1, write_timeout=1) as conn:
+                    self.connected = True
+                    self.last_error = None
                     print('[ARDUINO] Connected:', self.port, self.baud)
                     time.sleep(2.3)  # Uno USB serial reset/bootloader
                     while not self.stop_event.is_set():
@@ -259,5 +261,9 @@ class ArduinoBridge:
                                     self.pending = None
                             print('[ARDUINO] No ACK:', payload)
             except (OSError, serial.SerialException) as exc:
+                self.connected = False
+                self.last_error = str(exc)
                 print('[ARDUINO] Port unavailable:', exc)
                 self.stop_event.wait(3.0)
+            finally:
+                self.connected = False
