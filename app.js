@@ -628,3 +628,32 @@ if (profileForm) {
     }catch(error){ msg.textContent=error.message; }
   });
 }
+
+
+// ---------- แถบข้อมูลผู้ใช้และนาฬิกาเรียลไทม์บนส่วนหัว ----------
+(function initHeaderTools() {
+  const clock = document.getElementById("live-date-time");
+  if (clock) {
+    const formatter = new Intl.DateTimeFormat("th-TH", {
+      dateStyle: "full",
+      timeStyle: "medium",
+      timeZone: "Asia/Bangkok"
+    });
+    const updateClock = () => {
+      clock.textContent = formatter.format(new Date());
+    };
+    updateClock();
+    window.setInterval(updateClock, 1000);
+  }
+
+  const accountName = document.getElementById("header-account-name");
+  if (accountName) {
+    api("/api/me")
+      .then(user => {
+        accountName.textContent = user.display_name || user.username || "ผู้ใช้งาน";
+      })
+      .catch(() => {
+        accountName.textContent = "ไม่สามารถโหลดบัญชีได้";
+      });
+  }
+})();
