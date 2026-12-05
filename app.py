@@ -336,7 +336,13 @@ def javascript(): return send_from_directory(FRONTEND, 'app.js')
 def chatbot_javascript(): return send_from_directory(FRONTEND, 'chatbot.js')
 
 @app.get('/health')
-def health(): return jsonify(ok=True, service='soil-nutrient-analyzer')
+def health():
+    # Expose the deployed Git revision so clients can verify the active backend.
+    return jsonify(
+        ok=True,
+        service='soil-nutrient-analyzer',
+        build=os.getenv('RENDER_GIT_COMMIT', 'unknown')
+    )
 
 
 # ---- Gemini AI chatbot (สมาชิกที่เข้าสู่ระบบเท่านั้น) ----
@@ -1149,9 +1155,12 @@ def camera_live_value():
             ), 400
 
     elif item['type'] in ('N', 'P', 'K'):
-        if numeric_value not in (0, 1, 2, 3, 4):
+        # N/P/K are discrete calibrated levels 0, 1, 2, 3, or 4.
+        # Accept JSON integers and floats such as 4 and 4.0, but reject
+        # fractional values and anything outside the camera's 0-4 scale.
+        if not numeric_value.is_integer() or not 0 <= numeric_value <= 4:
             return jsonify(
-                error="ระดับ NPK ต้องอยู่ระหว่าง 0-4"
+                error="ระดับ NPK ต้องเป็นจำนวนเต็มระหว่าง 0-4"
             ), 400
 
         levels = ["ขาดแคลนวิกฤต", "ขาดแคลน", "พอใช้", "เพียงพอ", "มากเกินไป"]
