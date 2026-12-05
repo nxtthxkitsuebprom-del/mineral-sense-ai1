@@ -18,7 +18,7 @@
 
 - At least 5 images per reference class are required to enable a first training run; 20–50 images per class are recommended.
 - Capture samples across multiple sessions and, where possible, multiple independently prepared standard solutions. Do not only save consecutive frames of one vial.
-- The training page compares Random Forest and SVM using RGB/HSV/LAB features against a small CNN using the central sample ROI.
+- The training page compares Random Forest and SVM using RGB/HSV/LAB color histogram features from the central sample ROI.
 - The model with the highest macro-F1 score on the held-out image split is selected for each analyte.
 - Test the selected model on separately prepared standards that were not used during training. The reported image-split score is not a laboratory accuracy guarantee.
 
