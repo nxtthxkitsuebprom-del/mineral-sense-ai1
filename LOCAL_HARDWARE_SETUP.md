@@ -10,6 +10,7 @@
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+pip install -r requirements-hardware.txt
 ```
 
 สร้างไฟล์ `.env` ในโฟลเดอร์เดียวกับ `app.py` และกำหนดค่า (แทนค่าตัวอย่างด้วยค่าจริง):
