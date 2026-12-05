@@ -2,26 +2,15 @@
 <html lang="th">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MINERAL SENSE AI | AI Soil Mineral Analyzer</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/gemini_advisor_styles.css">
+<title>เครื่องวิเคราะห์แร่ธาตุในดิน | Soil Nutrient Analyzer</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/gemini_advisor_styles.css">
 </head>
 <body class="farm-page">
-<header class="topbar farm-topbar">
-  <a class="brand" href="/dashboard"><span class="brand-icon">✦</span><span>MINERAL SENSE AI<small>AI SOIL MINERAL ANALYZER</small></span></a>
-  <nav class="main-nav" aria-label="เมนูหลัก">
-    <a class="nav-link active" href="#overview">ภาพรวมการตรวจวัด</a><a class="nav-link" href="#analysis">วิเคราะห์ดิน</a><a class="nav-link" href="#soil-gemini-advisor">แชท AI</a><a class="nav-link" href="#crop-recommendations">แนะนำพืช</a><a class="nav-link" href="#history">ประวัติย้อนหลัง</a><a class="nav-link" href="#reports">รายงาน</a>
-  </nav>
-  <div class="topbar-user"><span class="live-dot"></span><span>LIVE SYSTEM</span><a href="/account">บัญชี</a><button class="nav-logout" data-logout>ออกจากระบบ</button></div>
-  <details class="mobile-menu"><summary aria-label="เปิดเมนู">☰ เมนู</summary><nav>
-    <a class="nav-link" href="#overview">ภาพรวมการตรวจวัด</a><a class="nav-link" href="#analysis">วิเคราะห์ดิน</a><a class="nav-link" href="#soil-gemini-advisor">แชท AI</a><a class="nav-link" href="#crop-recommendations">แนะนำพืช</a><a class="nav-link" href="#history">ประวัติย้อนหลัง</a><a class="nav-link" href="#reports">รายงาน PDF / Excel</a><a class="nav-link" href="/account">บัญชีผู้ใช้</a><button class="nav-logout" data-logout>ออกจากระบบ</button>
-  </nav></details>
-</header>
+<header class="topbar farm-topbar"><a class="brand" href="/dashboard"><span class="brand-icon">🌱</span><span>เครื่องวิเคราะห์แร่ธาตุในดิน<small>SOIL NUTRIENT ANALYZER</small></span></a><details class="mobile-menu"><summary aria-label="เปิดเมนู"><span class="menu-icon">☰</span><span>เมนู</span></summary><nav><a class="nav-link active" href="/dashboard">หน้าหลัก</a><a class="nav-link" href="/knowledge">ความรู้เกษตร</a><a class="nav-link" href="/account">บัญชีผู้ใช้</a><button class="nav-logout" data-logout>ออกจากระบบ</button></nav></details></header>
 <main class="farm-main">
-<section class="dashboard-intro"><div><p class="eyebrow">LIVE MONITORING / 01</p><h1>ภาพรวมการตรวจวัดดิน</h1><p class="muted">ติดตามภาพจากกล้องและค่าธาตุอาหารจากอุปกรณ์แบบเรียลไทม์</p></div><span class="status-pill done"><i class="live-dot"></i> LIVE SYSTEM</span></section>
 <section class="project-banner"><div class="project-mark">🌱</div><div><p class="project-kicker">AGRICULTURE · SMART ANALYSIS</p><h1>โครงงานเครื่องวิเคราะห์ธาตุอาหารในดิน</h1><p>SOIL NUTRIENT ANALYZER</p></div><div class="project-decor">🌾　🪴　🌿</div></section>
 <section class="section-heading farm-heading"><div><p class="eyebrow">REAL-TIME SOIL REPORT</p><h2>ผลการวิเคราะห์ดิน</h2></div><div class="scan-progress"><b id="scan-progress-text">0 / 4 ค่า</b><div class="progress-track"><i id="scan-progress-bar"></i></div><button class="btn btn-danger" id="clear-results" type="button">ล้างค่าผลตรวจ</button></div></section>
 
  
-<div class="live-grid" id="overview">
 <!-- สถานะเครื่องวิเคราะห์ดิน -->
 <section class="farm-panel machine-status-panel">
   <div class="panel-title">
@@ -42,22 +31,13 @@
   </p>
 </section>
  
-<section class="farm-panel" id="usb-camera-panel" style="margin-top:18px">
-  <div class="panel-title"><span>📷</span><div><p class="eyebrow">USB CAMERA · LIVE STREAM</p><h2>ภาพสดจากกล้อง USB</h2><p class="muted" id="usb-camera-status" aria-live="polite">กำลังตรวจสอบการเชื่อมต่อกล้อง...</p></div></div>
-  <div style="background:#101820;border-radius:14px;overflow:hidden;min-height:180px;display:flex;align-items:center;justify-content:center">
-    <img id="usb-camera-stream" src="/api/camera/stream" alt="ภาพสดจากกล้อง USB" style="display:block;width:100%;max-height:520px;object-fit:contain" onerror="this.dataset.failed='1'">
-  </div>
-  <p class="muted" style="margin-top:8px">ภาพจะอัปเดตเมื่อเครื่อง MINERAL SENSE AI ส่งเฟรมจากกล้องมายังเซิร์ฟเวอร์</p>
-</section>
-
 <section class="nutrient-grid farm-nutrients" id="nutrient-grid">
 <article class="nutrient-card ph"><div class="nutrient-top"><span class="nutrient-symbol">⚗️</span><span class="tag">ความเป็นกรด-ด่าง</span></div><h3>pH</h3><div class="big-value" data-value="pH"></div><p class="color-readout" data-color-label="pH">ค่าความเป็นกรด-ด่าง</p><div class="meter"><i data-meter="pH"></i></div><p class="card-foot">ช่วงอ้างอิงเบื้องต้น 0–14</p></article>
 <article class="nutrient-card n"><div class="nutrient-top"><span class="nutrient-symbol">🌿</span><span class="tag">ช่วยสร้างใบและลำต้น</span></div><h3>N <small>ไนโตรเจน</small></h3><div class="big-value" data-value="N"></div><p class="color-readout" data-color-label="N">ค่าไนโตรเจน</p><div class="meter"><i data-meter="N"></i></div><p class="card-foot">หน่วยตามชุดสอบเทียบจริง</p></article>
 <article class="nutrient-card p"><div class="nutrient-top"><span class="nutrient-symbol">🌼</span><span class="tag">ช่วยรากและดอก</span></div><h3>P <small>ฟอสฟอรัส</small></h3><div class="big-value" data-value="P"></div><p class="color-readout" data-color-label="P">ค่าฟอสฟอรัส</p><div class="meter"><i data-meter="P"></i></div><p class="card-foot">หน่วยตามชุดสอบเทียบจริง</p></article>
 <article class="nutrient-card k"><div class="nutrient-top"><span class="nutrient-symbol">🍅</span><span class="tag">ช่วยผลและความแข็งแรง</span></div><h3>K <small>โพแทสเซียม</small></h3><div class="big-value" data-value="K"></div><p class="color-readout" data-color-label="K">ค่าโพแทสเซียม</p><div class="meter"><i data-meter="K"></i></div><p class="card-foot">หน่วยตามชุดสอบเทียบจริง</p></article>
 </section>
-</div>
-<section class="analysis-grid" id="analysis"><article class="farm-panel soil-summary"><div class="panel-title"><span>🌱</span><div><p class="eyebrow">SOIL PROFILE</p><h2>สภาพกรด-ด่างและความอุดมสมบูรณ์ของดิน</h2></div></div><div class="soil-result"><div class="soil-icon">🌾</div><div><b id="soil-type">รอผลวิเคราะห์</b><p id="soil-detail">เมื่อกล้องส่งค่าครบ ระบบจะสรุปสภาพกรด-ด่างและระดับธาตุอาหาร</p></div></div><div class="fertility-line"><span>ระดับธาตุอาหาร</span><b id="fertility-label">ยังไม่ประเมิน</b></div><div id="nutrient-status" class="nutrient-status-list">รอผลตรวจ NPK</div></article>
+<section class="analysis-grid"><article class="farm-panel soil-summary"><div class="panel-title"><span>🌱</span><div><p class="eyebrow">SOIL PROFILE</p><h2>สภาพกรด-ด่างและความอุดมสมบูรณ์ของดิน</h2></div></div><div class="soil-result"><div class="soil-icon">🌾</div><div><b id="soil-type">รอผลวิเคราะห์</b><p id="soil-detail">เมื่อกล้องส่งค่าครบ ระบบจะสรุปสภาพกรด-ด่างและระดับธาตุอาหาร</p></div></div><div class="fertility-line"><span>ระดับธาตุอาหาร</span><b id="fertility-label">ยังไม่ประเมิน</b></div><div id="nutrient-status" class="nutrient-status-list">รอผลตรวจ NPK</div></article>
 <article class="farm-panel improve-panel"><div class="panel-title"><span>🧑‍🌾</span><div><p class="eyebrow">SOIL CARE</p><h2>คำแนะนำปรับปรุงดิน</h2></div></div><ul id="soil-recommendations" class="recommendation-list"><li>รอผลตรวจเพื่อแสดงคำแนะนำ</li></ul></article></section>
 
 <!-- Gemini Soil Advisor: แสดงตลอดเวลา ไม่ต้องกดเปิดแชต -->
@@ -90,12 +70,12 @@
   <small class="gemini-disclaimer">หมายเหตุ: ค่า NPK จากการอ่านสีเป็นค่าประมาณ ควรสอบเทียบกับชุดทดสอบจริงก่อนกำหนดอัตราปุ๋ย</small>
 </section>
 
-<section class="farm-panel crop-panel" id="crop-recommendations"><div class="panel-title"><span>🌿</span><div><p class="eyebrow">SMART CROP RECOMMENDATION</p><h2>พืชที่เหมาะสมกับดินของคุณ</h2><p class="muted">คำแนะนำพืชเบื้องต้นจากค่า pH และค่า NPK เมื่อผ่านการสอบเทียบ</p></div></div><div id="crop-results" class="crop-grid"><div class="crop-empty">🌱<b>รอผลตรวจดิน</b><span>เมื่ออ่านค่า pH, N, P และ K ครบ ระบบจะแนะนำพืช 3–5 ชนิด</span></div></div></section>
+<section class="farm-panel crop-panel"><div class="panel-title"><span>🌿</span><div><p class="eyebrow">SMART CROP RECOMMENDATION</p><h2>พืชที่เหมาะสมกับดินของคุณ</h2><p class="muted">คำแนะนำพืชเบื้องต้นจากค่า pH และค่า NPK เมื่อผ่านการสอบเทียบ</p></div></div><div id="crop-results" class="crop-grid"><div class="crop-empty">🌱<b>รอผลตรวจดิน</b><span>เมื่ออ่านค่า pH, N, P และ K ครบ ระบบจะแนะนำพืช 3–5 ชนิด</span></div></div></section>
 <section class="farm-panel soil-types-panel"><div class="panel-title"><span>🌾</span><div><p class="eyebrow">SOIL KNOWLEDGE</p><h2>ลักษณะและวิธีปรับปรุงดินแต่ละประเภท</h2></div></div><div class="soil-type-grid"><article><span>🏖️</span><h3>ดินทราย</h3><p>เม็ดดินหยาบ ร่วนซุย น้ำซึมเร็วและแห้งไว</p><b>วิธีปรับปรุง</b><p>เติมปุ๋ยหมัก ปุ๋ยคอก คลุมดิน และแบ่งใส่ปุ๋ยเป็นครั้งย่อยเพื่อลดการชะล้าง</p></article><article><span>🧱</span><h3>ดินเหนียว</h3><p>เนื้อละเอียด อุ้มน้ำมาก อาจแน่นและระบายน้ำช้า</p><b>วิธีปรับปรุง</b><p>เพิ่มอินทรียวัตถุ ใช้แกลบหรือวัสดุปรับโครงสร้าง และจัดทางระบายน้ำ</p></article><article><span>🌿</span><h3>ดินร่วน</h3><p>ผสมทราย ทรายแป้ง และดินเหนียวในสัดส่วนสมดุล</p><b>วิธีดูแล</b><p>เติมอินทรียวัตถุสม่ำเสมอ ปลูกพืชหมุนเวียน และหลีกเลี่ยงการใส่ปุ๋ยเกินจำเป็น</p></article><article><span>🪵</span><h3>ดินเปรี้ยวจัด / ดินอินทรีย์</h3><p>มีความเป็นกรดสูง อาจมีอินทรียวัตถุสะสมมาก</p><b>วิธีปรับปรุง</b><p>ตรวจ pH และความต้องการปูนก่อนใช้โดโลไมท์หรือปูนปรับสภาพ พร้อมจัดการน้ำ</p></article></div></section>
 <section class="farm-panel crop-library"><div class="panel-title"><span>🍉</span><div><p class="eyebrow">CROP GUIDE</p><h2>ตัวอย่างพืช ผัก ผลไม้ และพืชไร่</h2></div></div><div class="crop-library-grid"><article><span>🌾</span><h3>ข้าว</h3><p>พืชไร่/นาข้าว · ต้องจัดการน้ำและเลือกพันธุ์ให้เหมาะกับพื้นที่</p></article><article><span>🌽</span><h3>ข้าวโพด</h3><p>พืชไร่ · ต้องการแสงดี ดินระบายน้ำ และธาตุอาหารเพียงพอ</p></article><article><span>🥔</span><h3>มันสำปะหลัง</h3><p>พืชไร่/พืชหัว · เหมาะกับดินระบายน้ำดี ไม่ควรมีน้ำขัง</p></article><article><span>🥬</span><h3>คะน้าและผักใบ</h3><p>พืชผัก · ต้องการ N พอเหมาะและน้ำสม่ำเสมอ ระวัง N มากเกิน</p></article><article><span>🍌</span><h3>กล้วย</h3><p>ไม้ผล · ต้องการน้ำและโพแทสเซียมค่อนข้างมาก พร้อมอินทรียวัตถุ</p></article><article><span>🥭</span><h3>มะม่วง</h3><p>ไม้ผล · เลือกพันธุ์และระยะปลูกตามพื้นที่ จัดการน้ำตามระยะเติบโต</p></article><article><span>🍈</span><h3>มะละกอ</h3><p>ไม้ผล · ต้องการแดดจัดและดินระบายน้ำดี ไม่ชอบน้ำขัง</p></article><article><span>🧅</span><h3>หอมหัวใหญ่ / กระเทียม</h3><p>พืชหัว · ต้องการดินโปร่ง ระบายน้ำดี และจัดการปุ๋ยตามระยะ</p></article><article><span>🍅</span><h3>มะเขือเทศ</h3><p>พืชผักกินผล · ต้องการ P และ K เพียงพอ รวมถึงน้ำสม่ำเสมอ</p></article></div></section>
 
 <!-- กราฟเปรียบเทียบผลตรวจย้อนหลัง -->
-<section class="farm-panel history-chart-panel" id="history-trends">
+<section class="farm-panel history-chart-panel">
   <div class="panel-title">
     <span>📊</span>
     <div>
@@ -112,7 +92,7 @@
 </section>
 
 <!-- ดาวน์โหลดรายงาน -->
-<section class="farm-panel export-panel" id="reports">
+<section class="farm-panel export-panel">
   <div class="panel-title">
     <span>📄</span>
     <div>
@@ -131,37 +111,11 @@
   </div>
 </section>
 
-<section class="farm-panel history-panel" id="history"><div class="panel-title"><span>📚</span><div><p class="eyebrow">YOUR RECORDS</p><h2>ประวัติการตรวจอัตโนมัติของฉัน</h2><p class="muted">จำนวนรอบที่บันทึกอัตโนมัติ: <b id="history-count">0</b> ครั้ง</p></div></div><div id="scan-history">กำลังโหลดประวัติ...</div></section>
+<section class="farm-panel history-panel"><div class="panel-title"><span>📚</span><div><p class="eyebrow">YOUR RECORDS</p><h2>ประวัติการตรวจอัตโนมัติของฉัน</h2><p class="muted">จำนวนรอบที่บันทึกอัตโนมัติ: <b id="history-count">0</b> ครั้ง</p></div></div><div id="scan-history">กำลังโหลดประวัติ...</div></section>
 
 </main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
 <script src="/app.js"></script>
-<script>
-(() => {
-  const status = document.getElementById('usb-camera-status');
-  const stream = document.getElementById('usb-camera-stream');
-  if (!status || !stream) return;
-  const check = async () => {
-    try {
-      const response = await fetch('/api/camera/status', {credentials:'same-origin', cache:'no-store'});
-      if (response.status === 401) { status.textContent = 'กรุณาเข้าสู่ระบบใหม่เพื่อดูกล้อง'; return; }
-      if (!response.ok) throw new Error('status unavailable');
-      const data = await response.json();
-      status.textContent = data.online
-        ? '🟢 กล้องออนไลน์ · ภาพล่าสุดเมื่อ ' + data.last_frame_seconds_ago + ' วินาทีที่แล้ว'
-        : '🔴 ยังไม่ได้รับภาพจากกล้อง · ตรวจสอบโปรแกรมส่งภาพที่เครื่อง';
-      if (stream.dataset.failed === '1') {
-        stream.dataset.failed = '0';
-        stream.src = '/api/camera/stream?reload=' + Date.now();
-      }
-    } catch (_) {
-      status.textContent = 'ไม่สามารถตรวจสอบสถานะกล้องได้';
-    }
-  };
-  check();
-  window.setInterval(check, 3000);
-})();
-</script>
  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="/chatbot.js" defer></script>
 </body>
