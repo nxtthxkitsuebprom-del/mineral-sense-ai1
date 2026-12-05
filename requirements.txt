@@ -4,3 +4,4 @@ Werkzeug>=3.0,<4
 psycopg[binary]>=3.2,<4
 google-genai>=1.0.0,<2
 python-dotenv>=1.0,<2
+numpy>=1.26,<3\nopencv-python-headless>=4.9,<5\npyserial>=3.5,<4\nrequests>=2.31,<3\n
