@@ -272,6 +272,10 @@ class ArduinoBridge:
                             print('[ARDUINO] No ACK:', payload)
             except (OSError, serial.SerialException) as exc:
                 print('[ARDUINO] Port unavailable:', exc)
-                # Stop camera progression immediately; queued ACKs must not mask a lost link.
+                # Invalidate every queued command from the disconnected serial generation.
+                with self.lock:
+                    self.generation += 1
+                    self.camera_acks_queued.clear()
+                    self.pending = None
                 self.events.put('ERR,SERIAL_DISCONNECTED')
                 self.stop_event.wait(3.0)
