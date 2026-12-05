@@ -1238,7 +1238,7 @@ def _save_local_camera_result(payload, source='camera'):
     kind = {'ph':'pH','n':'N','p':'P','k':'K'}.get(str(key).lower())
     if not kind:
         raise ValueError('ไม่รู้จักชนิดค่าจากกล้อง')
-    reading = {'type':kind, 'value':float(value), 'level':'ค่าจากกล้อง', 'unit':'pH' if kind == 'pH' else ''}
+    numeric_value = float(value)\n    ph_level = ('กรดจัด' if numeric_value <= 4.5 else 'กรด' if numeric_value <= 5.5 else 'กรดอ่อน' if numeric_value <= 6.5 else 'เป็นกลาง' if numeric_value <= 7.5 else 'ด่างอ่อน' if numeric_value <= 8.5 else 'ด่างจัด')\n    reading = {'type':kind, 'value':numeric_value, 'level':ph_level if kind == 'pH' else 'ค่าจากกล้อง', 'unit':'pH' if kind == 'pH' else ''}
     with app.test_client() as client:
         response = client.post('/api/camera/live-value', json={'reading':reading},
                                headers={'X-API-Key':API_KEY})
