@@ -318,7 +318,7 @@ def camera_frame_stream():
                        b'Content-Type: image/jpeg\r\n'
                        b'Content-Length: ' + str(len(frame)).encode('ascii') + b'\r\n\r\n' +
                        frame + b'\r\n')
-            time.sleep(0.15)
+            time.sleep(0.05)
     response = Response(generate(), mimetype='multipart/x-mixed-replace; boundary=frame')
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     response.headers['Pragma'] = 'no-cache'
