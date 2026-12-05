@@ -31,6 +31,14 @@
   </p>
 </section>
  
+<section class="farm-panel" id="usb-camera-panel" style="margin-top:18px">
+  <div class="panel-title"><span>📷</span><div><p class="eyebrow">USB CAMERA · LIVE STREAM</p><h2>ภาพสดจากกล้อง USB</h2><p class="muted" id="usb-camera-status" aria-live="polite">กำลังตรวจสอบการเชื่อมต่อกล้อง...</p></div></div>
+  <div style="background:#101820;border-radius:14px;overflow:hidden;min-height:180px;display:flex;align-items:center;justify-content:center">
+    <img id="usb-camera-stream" src="/api/camera/stream" alt="ภาพสดจากกล้อง USB" style="display:block;width:100%;max-height:520px;object-fit:contain" onerror="this.dataset.failed='1'">
+  </div>
+  <p class="muted" style="margin-top:8px">ภาพจะอัปเดตเมื่อเครื่อง MINERAL SENSE AI ส่งเฟรมจากกล้องมายังเซิร์ฟเวอร์</p>
+</section>
+
 <section class="nutrient-grid farm-nutrients" id="nutrient-grid">
 <article class="nutrient-card ph"><div class="nutrient-top"><span class="nutrient-symbol">⚗️</span><span class="tag">ความเป็นกรด-ด่าง</span></div><h3>pH</h3><div class="big-value" data-value="pH"></div><p class="color-readout" data-color-label="pH">ค่าความเป็นกรด-ด่าง</p><div class="meter"><i data-meter="pH"></i></div><p class="card-foot">ช่วงอ้างอิงเบื้องต้น 0–14</p></article>
 <article class="nutrient-card n"><div class="nutrient-top"><span class="nutrient-symbol">🌿</span><span class="tag">ช่วยสร้างใบและลำต้น</span></div><h3>N <small>ไนโตรเจน</small></h3><div class="big-value" data-value="N"></div><p class="color-readout" data-color-label="N">ค่าไนโตรเจน</p><div class="meter"><i data-meter="N"></i></div><p class="card-foot">หน่วยตามชุดสอบเทียบจริง</p></article>
@@ -116,6 +124,32 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
 <script src="/app.js"></script>
+<script>
+(() => {
+  const status = document.getElementById('usb-camera-status');
+  const stream = document.getElementById('usb-camera-stream');
+  if (!status || !stream) return;
+  const check = async () => {
+    try {
+      const response = await fetch('/api/camera/status', {credentials:'same-origin', cache:'no-store'});
+      if (response.status === 401) { status.textContent = 'กรุณาเข้าสู่ระบบใหม่เพื่อดูกล้อง'; return; }
+      if (!response.ok) throw new Error('status unavailable');
+      const data = await response.json();
+      status.textContent = data.online
+        ? '🟢 กล้องออนไลน์ · ภาพล่าสุดเมื่อ ' + data.last_frame_seconds_ago + ' วินาทีที่แล้ว'
+        : '🔴 ยังไม่ได้รับภาพจากกล้อง · ตรวจสอบโปรแกรมส่งภาพที่เครื่อง';
+      if (stream.dataset.failed === '1') {
+        stream.dataset.failed = '0';
+        stream.src = '/api/camera/stream?reload=' + Date.now();
+      }
+    } catch (_) {
+      status.textContent = 'ไม่สามารถตรวจสอบสถานะกล้องได้';
+    }
+  };
+  check();
+  window.setInterval(check, 3000);
+})();
+</script>
  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="/chatbot.js" defer></script>
 </body>

@@ -13,7 +13,7 @@ if DATABASE_URL:
     import psycopg
     from psycopg.rows import dict_row
     from psycopg import errors as pg_errors
-from flask import Flask, jsonify, request, session, redirect, send_from_directory
+from flask import Flask, Response, jsonify, request, session, redirect, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
 try:
     from .soil_analysis import analyze as analyze_soil
@@ -267,6 +267,64 @@ def camera_required():
     if not API_KEY or not secrets.compare_digest(request.headers.get('X-API-Key', ''), API_KEY):
         return jsonify(ok=False, error='Camera authentication failed'), 401
     return None
+
+# ---- USB camera live preview (latest frame only; never persisted) ----
+_CAMERA_FRAME_LOCK = threading.Lock()
+_CAMERA_FRAME = {'jpeg': None, 'received_at': 0.0}
+_CAMERA_FRAME_MAX_BYTES = 2 * 1024 * 1024
+_CAMERA_FRAME_STALE_SECONDS = float(os.getenv('CAMERA_FRAME_STALE_SECONDS', '8'))
+
+
+@app.post('/api/camera/frame')
+def camera_upload_frame():
+    auth = camera_required()
+    if auth:
+        return auth
+    if request.mimetype not in ('image/jpeg', 'application/octet-stream'):
+        return jsonify(ok=False, error='ส่งภาพเป็น JPEG เท่านั้น'), 415
+    frame = request.get_data(cache=False, as_text=False)
+    if not frame or len(frame) > _CAMERA_FRAME_MAX_BYTES:
+        return jsonify(ok=False, error='ขนาดภาพไม่ถูกต้อง (สูงสุด 2 MB)'), 413
+    if not (frame.startswith(b'\xff\xd8') and frame.endswith(b'\xff\xd9')):
+        return jsonify(ok=False, error='ข้อมูลไม่ใช่ไฟล์ JPEG ที่สมบูรณ์'), 400
+    with _CAMERA_FRAME_LOCK:
+        _CAMERA_FRAME['jpeg'] = frame
+        _CAMERA_FRAME['received_at'] = time.time()
+    return jsonify(ok=True, received=True)
+
+
+@app.get('/api/camera/status')
+@login_required
+def camera_frame_status():
+    with _CAMERA_FRAME_LOCK:
+        received_at = _CAMERA_FRAME['received_at']
+    age = (time.time() - received_at) if received_at else None
+    online = age is not None and age <= _CAMERA_FRAME_STALE_SECONDS
+    return jsonify(ok=True, online=online, last_frame_seconds_ago=round(age, 1) if age is not None else None)
+
+
+@app.get('/api/camera/stream')
+@login_required
+def camera_frame_stream():
+    def generate():
+        last_sent = 0.0
+        while True:
+            with _CAMERA_FRAME_LOCK:
+                frame = _CAMERA_FRAME['jpeg']
+                received_at = _CAMERA_FRAME['received_at']
+            if frame is not None and received_at != last_sent:
+                last_sent = received_at
+                yield (b'--frame\r\n'
+                       b'Content-Type: image/jpeg\r\n'
+                       b'Content-Length: ' + str(len(frame)).encode('ascii') + b'\r\n\r\n' +
+                       frame + b'\r\n')
+            time.sleep(0.15)
+    response = Response(generate(), mimetype='multipart/x-mixed-replace; boundary=frame')
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    response.headers['Pragma'] = 'no-cache'
+    response.headers['X-Accel-Buffering'] = 'no'
+    return response
+
 
 
 # ---- กล้องเริ่มตรวจได้เฉพาะตอนมีผู้ใช้ล็อกอินอยู่ในเว็บ ----
