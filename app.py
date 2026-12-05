@@ -1347,6 +1347,29 @@ def admin_save_standards():
     with db() as c: c.execute("INSERT INTO app_settings(key,value_json) VALUES('accepted_ranges',?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json",(json.dumps(clean),))
     return jsonify(ok=True,accepted_ranges=clean)
 
+@app.post('/api/camera/ai-predict')
+def camera_ai_predict():
+    """Camera-key protected inference using the model selected by website training."""
+    auth=camera_required()
+    if auth: return auth
+    analyte=str(request.form.get('analyte') or '')
+    image=request.files.get('image')
+    if analyte not in ('pH','N','P','K'):
+        return jsonify(ok=False,error='ชนิดสารไม่ถูกต้อง'),400
+    if image is None or image.mimetype not in ('image/jpeg','image/png'):
+        return jsonify(ok=False,error='กรุณาส่งภาพกล้อง JPG หรือ PNG'),400
+    try:
+        from ai_color_training import predict
+        result=predict(analyte,image.read())
+        return jsonify(ok=True,**result)
+    except ValueError as exc:
+        # No trained model / invalid image: camera must not fall back to HSV classification.
+        return jsonify(ok=False,error=str(exc),model_required=True),409
+    except Exception:
+        app.logger.exception('Camera AI inference failed')
+        return jsonify(ok=False,error='ทำนายด้วยโมเดล AI ไม่สำเร็จ'),500
+
+
 @app.post('/api/camera/live-value')
 def camera_live_value():
     auth=camera_required()
