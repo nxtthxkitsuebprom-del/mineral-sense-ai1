@@ -25,7 +25,7 @@ class ArduinoBridge:
         self.camera_acks_queued = set()
         self.registration_fields = {}
         self.registration_results = queue.Queue()
-        self.registration_busy = False
+        self.registration_busy = False\n        self.connected = False\n        self.last_error = None
 
     def start(self):
         if not self.port:
