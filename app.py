@@ -285,7 +285,7 @@ def camera_upload_frame():
     frame = request.get_data(cache=False, as_text=False)
     if not frame or len(frame) > _CAMERA_FRAME_MAX_BYTES:
         return jsonify(ok=False, error='ขนาดภาพไม่ถูกต้อง (สูงสุด 2 MB)'), 413
-    if not (frame.startswith(b'\xff\\xd8') and frame.endswith(b'\xff\\xd9')):
+    if not (frame.startswith(b'\xff\xd8') and frame.endswith(b'\xff\xd9')):
         return jsonify(ok=False, error='ข้อมูลไม่ใช่ไฟล์ JPEG ที่สมบูรณ์'), 400
     with _CAMERA_FRAME_LOCK:
         _CAMERA_FRAME['jpeg'] = frame
@@ -314,10 +314,10 @@ def camera_frame_stream():
                 received_at = _CAMERA_FRAME['received_at']
             if frame is not None and received_at != last_sent:
                 last_sent = received_at
-                yield (b'--frame\\r\\n'
-                       b'Content-Type: image/jpeg\\r\\n'
-                       b'Content-Length: ' + str(len(frame)).encode('ascii') + b'\r\\n\\r\\n' +
-                       frame + b'\r\\n')
+                yield (b'--frame\r\n'
+                       b'Content-Type: image/jpeg\r\n'
+                       b'Content-Length: ' + str(len(frame)).encode('ascii') + b'\r\n\r\n' +
+                       frame + b'\r\n')
             time.sleep(0.15)
     response = Response(generate(), mimetype='multipart/x-mixed-replace; boundary=frame')
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
