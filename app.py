@@ -345,6 +345,62 @@ def chatbot_javascript(): return send_from_directory(FRONTEND, 'chatbot.js')
 # ---- AI color-training workspace (authenticated members only) ----
 _AI_TRAIN_STATE = {'running': False, 'done': False, 'error': None, 'report': None}
 _AI_TRAIN_LOCK = threading.Lock()
+_CAMERA_FRAME_LOCK = threading.Lock()
+_CAMERA_FRAME = {'data': None, 'seen': 0.0}
+
+
+@app.post('/api/camera/frame')
+def camera_frame_upload():
+    auth = camera_required()
+    if auth:
+        return auth
+    raw = request.get_data(cache=False)
+    if not raw or len(raw) > 8 * 1024 * 1024 or not (raw.startswith(b'\xff\xd8\xff') or raw.startswith(b'\x89PNG\r\n\x1a\n')):
+        return jsonify(ok=False, error='เฟรมกล้องต้องเป็น JPEG/PNG และมีขนาดไม่เกิน 8 MB'), 400
+    with _CAMERA_FRAME_LOCK:
+        _CAMERA_FRAME.update(data=raw, seen=time.monotonic())
+    return jsonify(ok=True, received=True)
+
+
+def _latest_camera_frame():
+    with _CAMERA_FRAME_LOCK:
+        frame = _CAMERA_FRAME.get('data')
+        age = time.monotonic() - _CAMERA_FRAME.get('seen', 0.0)
+    if frame is None or age > 5.0:
+        raise ValueError('ยังไม่ได้รับภาพจากกล้อง USB ล่าสุด กรุณาเปิด camera_stream_sender.py')
+    return frame
+
+
+@app.post('/api/ai-color/capture')
+@login_required
+def ai_color_capture():
+    payload = request.get_json(silent=True) or {}
+    analyte = str(payload.get('analyte') or '')
+    try:
+        level = int(payload.get('level'))
+        from ai_color_training import save_sample
+        result = save_sample(analyte, level, _latest_camera_frame())
+        return jsonify(ok=True, sample=result), 201
+    except ValueError as exc:
+        return jsonify(ok=False, error=str(exc)), 400
+    except Exception:
+        app.logger.exception('Unable to capture AI color sample from USB camera')
+        return jsonify(ok=False, error='จับภาพจากกล้องไม่สำเร็จ'), 500
+
+
+@app.post('/api/ai-color/predict-live')
+@login_required
+def ai_color_predict_live():
+    payload = request.get_json(silent=True) or {}
+    analyte = str(payload.get('analyte') or '')
+    try:
+        from ai_color_training import predict
+        return jsonify(ok=True, **predict(analyte, _latest_camera_frame()))
+    except ValueError as exc:
+        return jsonify(ok=False, error=str(exc)), 400
+    except Exception:
+        app.logger.exception('Live AI color prediction failed')
+        return jsonify(ok=False, error='ทำนายภาพจากกล้องสดไม่สำเร็จ'), 500
 
 
 def _run_ai_color_training(analytes):
