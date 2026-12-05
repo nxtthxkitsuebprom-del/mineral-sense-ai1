@@ -314,6 +314,10 @@ def admin_page(): return send_from_directory(FRONTEND, 'admin.html')
 @login_required
 def dashboard_page(): return send_from_directory(FRONTEND, 'dashboard.html')
 
+@app.get('/history')
+@login_required
+def history_page(): return send_from_directory(FRONTEND, 'history.html')
+
 @app.get('/account')
 @login_required
 def account_page(): return send_from_directory(FRONTEND, 'account.html')
