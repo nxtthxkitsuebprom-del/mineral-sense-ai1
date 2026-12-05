@@ -76,19 +76,7 @@ def _load(a):
     return np.asarray(feats),np.asarray(imgs),np.asarray(labels,dtype=np.int64)
 
 def _cnn(class_count):
-    import tensorflow as tf
-    model=tf.keras.Sequential([
-      tf.keras.layers.Input(shape=(IMAGE_SIZE,IMAGE_SIZE,3)),
-      tf.keras.layers.Conv2D(16,3,padding="same",activation="relu"),tf.keras.layers.MaxPooling2D(),
-      tf.keras.layers.Conv2D(32,3,padding="same",activation="relu"),tf.keras.layers.MaxPooling2D(),
-      tf.keras.layers.Conv2D(64,3,padding="same",activation="relu"),tf.keras.layers.GlobalAveragePooling2D(),
-      tf.keras.layers.Dropout(.25),tf.keras.layers.Dense(32,activation="relu"),tf.keras.layers.Dense(class_count,activation="softmax")])
-    model.compile(optimizer="adam",loss="sparse_categorical_crossentropy",metrics=["accuracy"])
-    return model
-
 def train_compare(analytes=None):
-    import tensorflow as tf
-    tf.get_logger().setLevel("ERROR")
     MODELS.mkdir(parents=True,exist_ok=True)
     report={"models":{},"minimum_per_level":MIN_PER_CLASS}
     for a in (analytes or ANALYTES):
@@ -106,22 +94,11 @@ def train_compare(analytes=None):
         for name,model in estimators.items():
             model.fit(xt,yt); pred=model.predict(xv)
             candidates[name]={"model":model,"accuracy":float(accuracy_score(yv,pred)),"f1":float(f1_score(yv,pred,average="macro",zero_division=0))}
-        levels=LEVELS_BY_ANALYTE[a]
-        label_to_index={label:i for i,label in enumerate(levels)}
-        yt_index=np.asarray([label_to_index[int(v)] for v in yt],dtype=np.int64)
-        yv_index=np.asarray([label_to_index[int(v)] for v in yv],dtype=np.int64)
-        cnn=_cnn(len(levels))
-        cnn.fit(it,yt_index,validation_split=.15,epochs=25,batch_size=16,verbose=0,
-          callbacks=[tf.keras.callbacks.EarlyStopping(monitor="val_loss",patience=4,restore_best_weights=True)])
-        cp_index=np.argmax(cnn.predict(iv,verbose=0),axis=1)
-        cp=np.asarray([levels[int(i)] for i in cp_index])
-        candidates["cnn"]={"model":cnn,"accuracy":float(accuracy_score(yv,cp)),"f1":float(f1_score(yv,cp,average="macro",zero_division=0))}
         winner=max(candidates,key=lambda n:(candidates[n]["f1"],candidates[n]["accuracy"]))
         metrics={}
         for name,c in candidates.items():
             metrics[name]={"accuracy":round(c["accuracy"],4),"macro_f1":round(c["f1"],4)}
-            if name=="cnn": c["model"].save(MODELS/f"{a}_cnn.keras")
-            else: joblib.dump(c["model"],MODELS/f"{a}_{name}.joblib")
+            joblib.dump(c["model"],MODELS/f"{a}_{name}.joblib")
         report["models"][a]={"winner":winner,"metrics":metrics,"samples":int(len(y)),"levels":list(levels)}
     if not report["models"]:
         details="; ".join(report.get("skipped",{}).values()) or "ยังไม่มีข้อมูลครบ"
@@ -135,10 +112,6 @@ def predict(analyte,raw):
     meta=json.loads(REPORT.read_text(encoding="utf-8")).get("models",{}).get(analyte)
     if not meta: raise ValueError(f"ยังไม่มีโมเดลสำหรับ {analyte}")
     image=_decode(raw); winner=meta["winner"]
-    if winner=="cnn":
-        import tensorflow as tf
-        probs=tf.keras.models.load_model(MODELS/f"{analyte}_cnn.keras").predict(np.expand_dims(_cnn_input(image),0),verbose=0)[0]
-    else:
-        probs=joblib.load(MODELS/f"{analyte}_{winner}.joblib").predict_proba(_features(image).reshape(1,-1))[0]
+    probs=joblib.load(MODELS/f"{analyte}_{winner}.joblib").predict_proba(_features(image).reshape(1,-1))[0]
     class_index=int(np.argmax(probs)); value=int(meta["levels"][class_index]); conf=float(probs[class_index])
     return {"analyte":analyte,"value":value,"confidence":round(conf,4),"model":winner,"uncertain":conf<.70,"warning":"ความมั่นใจต่ำ ควรถ่ายซ้ำ" if conf<.70 else None}
