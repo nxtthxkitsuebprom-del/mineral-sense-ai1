@@ -113,5 +113,5 @@ def camera_stream():
         with frame_lock: frame=None if latest is None else latest.copy()
         if frame is None: time.sleep(.1); continue
         ok,encoded=cv2.imencode(".jpg",frame)
-        if ok: yield b"--frame\\r\\nContent-Type: image/jpeg\\r\\n\\r\\n"+encoded.tobytes()+b"\\r\\n"
+        if ok: yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\n"+encoded.tobytes()+b"\r\n"
         time.sleep(.05)
