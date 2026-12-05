@@ -78,15 +78,59 @@ def save_sample(analyte, level, raw):
 
 
 def dataset_summary():
-    samples = {}
+    samples, real_samples, augmented_samples = {}, {}, {}
     for analyte in ANALYTES:
-        samples[analyte] = {
-            str(level): len(list((DATASET / analyte / str(level)).glob("*.jpg")))
-            if (DATASET / analyte / str(level)).exists() else 0
-            for level in LEVELS_BY_ANALYTE[analyte]
-        }
+        samples[analyte], real_samples[analyte], augmented_samples[analyte] = {}, {}, {}
+        for level in LEVELS_BY_ANALYTE[analyte]:
+            files = list((DATASET / analyte / str(level)).glob("*.jpg"))
+            samples[analyte][str(level)] = len(files)
+            augmented_samples[analyte][str(level)] = sum(p.name.startswith("aug_") for p in files)
+            real_samples[analyte][str(level)] = len(files) - augmented_samples[analyte][str(level)]
     report = json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.exists() else None
-    return {"samples": samples, "minimum_per_level": MIN_PER_CLASS, "report": report}
+    return {"samples": samples, "real_samples": real_samples, "augmented_samples": augmented_samples,
+            "minimum_per_level": MIN_PER_CLASS, "report": report}
+
+
+
+def augment_dataset(analytes=None, target_per_level=5):
+    """Create conservative lighting/color variants from real seed images only."""
+    target_per_level = max(MIN_PER_CLASS, min(int(target_per_level), 20))
+    selected = tuple(analytes or ANALYTES)
+    result = {"target_per_level": target_per_level, "levels": {}, "created": 0}
+    for analyte in selected:
+        if analyte not in ANALYTES:
+            raise ValueError("ชนิดสารไม่ถูกต้อง")
+        result["levels"][analyte] = {}
+        for level in LEVELS_BY_ANALYTE[analyte]:
+            folder = DATASET / analyte / str(level)
+            folder.mkdir(parents=True, exist_ok=True)
+            originals = sorted(p for p in folder.glob("*.jpg") if not p.name.startswith("aug_"))
+            generated = sorted(folder.glob("aug_*.jpg"))
+            if not originals:
+                raise ValueError(f"{analyte} ระดับ {level} ยังไม่มีภาพจริง กรุณาถ่ายหรืออัปโหลดภาพต้นแบบอย่างน้อย 1 ภาพก่อน")
+            needed = max(0, target_per_level - len(originals) - len(generated))
+            made = 0
+            for index in range(needed):
+                source = _decode(originals[index % len(originals)].read_bytes())
+                hsv = cv2.cvtColor(source, cv2.COLOR_BGR2HSV).astype(np.float32)
+                hsv[:, :, 0] = (hsv[:, :, 0] + ((index % 5) - 2) * 1.2) % 180
+                hsv[:, :, 1] = np.clip(hsv[:, :, 1] * (0.94 + (index % 4) * 0.04), 0, 255)
+                hsv[:, :, 2] = np.clip(hsv[:, :, 2] * (0.84 + (index % 6) * 0.065), 0, 255)
+                variant = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
+                variant = cv2.convertScaleAbs(variant, alpha=0.94 + (index % 4) * 0.04, beta=-5 + (index % 5) * 2.5)
+                rng = np.random.default_rng(index + len(generated) + 17)
+                noise = rng.normal(0, 1.2 + (index % 3) * 0.5, variant.shape)
+                variant = np.clip(variant.astype(np.float32) + noise, 0, 255).astype(np.uint8)
+                ok, buf = cv2.imencode(".jpg", variant, [cv2.IMWRITE_JPEG_QUALITY, 94])
+                if ok:
+                    (folder / f"aug_{uuid.uuid4().hex}.jpg").write_bytes(buf.tobytes())
+                    made += 1
+            result["levels"][analyte][str(level)] = {
+                "real": len(originals), "generated": len(generated) + made,
+                "total": len(originals) + len(generated) + made, "created_now": made,
+            }
+            result["created"] += made
+    return result
 
 
 def _load(analyte):
@@ -107,7 +151,8 @@ def _load(analyte):
 
 def train_compare(analytes=None):
     MODELS.mkdir(parents=True, exist_ok=True)
-    report = {"models": {}, "minimum_per_level": MIN_PER_CLASS}
+    report = {"models": {}, "minimum_per_level": MIN_PER_CLASS,
+              "validation_note": "ภาพสังเคราะห์ช่วยเพิ่มความหลากหลาย แต่คะแนนประเมินอาจมองโลกในแง่ดีเมื่อภาพต้นแบบจริงมีน้อย ต้องทดสอบกับภาพจริงที่ไม่เคยใช้ฝึกก่อนนำไปใช้งาน"}
     for analyte in (analytes or ANALYTES):
         if analyte not in ANALYTES:
             raise ValueError("ชนิดสารไม่ถูกต้อง")
