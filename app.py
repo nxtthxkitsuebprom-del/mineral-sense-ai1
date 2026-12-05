@@ -13,7 +13,7 @@ if DATABASE_URL:
     import psycopg
     from psycopg.rows import dict_row
     from psycopg import errors as pg_errors
-from flask import Flask, jsonify, request, session, redirect, send_from_directory
+from flask import Flask, jsonify, request, session, redirect, send_from_directory, Response
 from werkzeug.security import generate_password_hash, check_password_hash
 try:
     from .soil_analysis import analyze as analyze_soil
@@ -327,6 +327,9 @@ def styles(): return send_from_directory(FRONTEND, 'styles.css')
 
 @app.get('/app.js')
 def javascript(): return send_from_directory(FRONTEND, 'app.js')
+
+@app.get('/camera-integration.css')
+def camera_integration_styles(): return send_from_directory(FRONTEND, 'camera-integration.css')
 
 @app.get('/chatbot.js')
 def chatbot_javascript(): return send_from_directory(FRONTEND, 'chatbot.js')
@@ -1216,6 +1219,92 @@ def camera_request_error():
     with db() as c: c.execute("UPDATE scan_requests SET status='failed',error=? WHERE id=? AND status='processing'",(error,rid))
     return jsonify(ok=True)
 
+
+
+# ---- Local camera + Arduino integration (opt-in; disabled on cloud by default) ----
+LOCAL_HARDWARE_ENABLED = os.getenv('ENABLE_LOCAL_HARDWARE', '0').strip().lower() in ('1','true','yes','on')
+_camera_module = None
+_arduino_bridge = None
+_hardware_start_lock = threading.Lock()
+_hardware_started = False
+
+def _save_local_camera_result(payload, source='camera'):
+    """Adapt V2 camera callback into V1's existing validated persistence API."""
+    if not API_KEY:
+        raise RuntimeError('ต้องกำหนด API_KEY ใน .env ก่อนเปิดระบบกล้อง')
+    if not isinstance(payload, dict) or len(payload) != 1:
+        raise ValueError('รูปแบบผลตรวจจากกล้องไม่ถูกต้อง')
+    key, value = next(iter(payload.items()))
+    kind = {'ph':'pH','n':'N','p':'P','k':'K'}.get(str(key).lower())
+    if not kind:
+        raise ValueError('ไม่รู้จักชนิดค่าจากกล้อง')
+    reading = {'type':kind, 'value':float(value), 'level':'ค่าจากกล้อง', 'unit':'pH' if kind == 'pH' else ''}
+    with app.test_client() as client:
+        response = client.post('/api/camera/live-value', json={'reading':reading},
+                               headers={'X-API-Key':API_KEY})
+        result = response.get_json(silent=True) or {}
+    if response.status_code != 200 or not result.get('ok'):
+        raise RuntimeError(result.get('error','V1 ปฏิเสธการบันทึกผล'))
+    return bool(result.get('saved') or result.get('already_locked'))
+
+def _camera_event_loop(bridge, camera_module):
+    while True:
+        try:
+            for event in bridge.pop_events():
+                if event == 'CAMERA_START':
+                    camera_module.handle_camera_start()
+                elif event.startswith('CAMERA_POS,'):
+                    try: camera_module.handle_camera_position(int(event.split(',',1)[1].strip()))
+                    except (TypeError,ValueError): camera_module.status.update(error='CAMERA_POS ไม่ถูกต้อง')
+                elif event == 'CAMERA_FINISHED':
+                    camera_module.handle_camera_finished()
+            time.sleep(0.04)
+        except Exception as exc:
+            camera_module.status.update(error=f'อ่านเหตุการณ์ Arduino ไม่สำเร็จ: {exc}')
+            time.sleep(0.5)
+
+def start_local_hardware():
+    global _camera_module, _arduino_bridge, _hardware_started
+    if not LOCAL_HARDWARE_ENABLED: return False
+    with _hardware_start_lock:
+        if _hardware_started: return True
+        try:
+            import camera as camera_module
+            from arduino_serial_bridge import ArduinoBridge
+            bridge = ArduinoBridge()
+            # Reuse V1's bridge as the sole serial-port owner.
+            camera_module.configure_serial(bridge.ack_camera_position, _save_local_camera_result)
+            camera_module.start_camera()
+            bridge.start()
+            threading.Thread(target=_camera_event_loop, args=(bridge,camera_module),
+                             daemon=True, name='mineral-camera-events').start()
+            _camera_module, _arduino_bridge, _hardware_started = camera_module, bridge, True
+            return True
+        except Exception:
+            app.logger.exception('Local camera/Arduino startup failed')
+            return False
+
+@app.get('/video_feed')
+@login_required
+def video_feed():
+    if not LOCAL_HARDWARE_ENABLED or _camera_module is None:
+        return jsonify(ok=False,error='ระบบกล้องยังไม่เปิดใช้งานบนเครื่องนี้'),503
+    return Response(_camera_module.camera_stream(),
+                    mimetype='multipart/x-mixed-replace; boundary=frame',
+                    headers={'Cache-Control':'no-store, no-cache, must-revalidate'})
+
+@app.get('/api/camera/status')
+@login_required
+def local_camera_status():
+    if _camera_module is None:
+        return jsonify(enabled=False,available=False,detecting=False,
+                       label='ยังไม่ได้เปิดระบบกล้องในเครื่องนี้',error=None)
+    return jsonify(enabled=True, **dict(_camera_module.status),
+                   serial_connected=bool(_arduino_bridge and getattr(_arduino_bridge,'connected',False)))
+
+# Hardware is started only when explicitly enabled on the local Windows/Raspberry Pi host.
+if LOCAL_HARDWARE_ENABLED:
+    start_local_hardware()
 
 @app.after_request
 def prevent_live_dashboard_cache(response):
