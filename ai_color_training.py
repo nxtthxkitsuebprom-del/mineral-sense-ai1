@@ -1,7 +1,10 @@
-"""AI color training for fixed-light soil reagent samples."""
+"""Fixed-light color training and model comparison for Soil Nutrient Analyzer."""
 from __future__ import annotations
-import json, os, uuid
+import json
+import os
+import uuid
 from pathlib import Path
+
 import cv2
 import joblib
 import numpy as np
@@ -12,102 +15,175 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
-ANALYTES=("pH","N","P","K")
-LEVELS_BY_ANALYTE={"pH":tuple(range(1,15)),"N":(0,1,2,3,4),"P":(0,1,2,3,4),"K":(0,1,2,3,4)}
-IMAGE_SIZE=96
-MIN_PER_CLASS=5
-ROOT=Path(os.getenv("AI_COLOR_DATA_DIR") or (Path(os.getenv("DB_PATH","users.sqlite3")).resolve().parent/"ai_color_training"))
-DATASET=ROOT/"dataset"
-MODELS=ROOT/"models"
-REPORT=ROOT/"training_report.json"
+ANALYTES = ("pH", "N", "P", "K")
+LEVELS_BY_ANALYTE = {
+    "pH": tuple(range(1, 15)),
+    "N": (0, 1, 2, 3, 4),
+    "P": (0, 1, 2, 3, 4),
+    "K": (0, 1, 2, 3, 4),
+}
+MIN_PER_CLASS = 5
+ROOT = Path(os.getenv("AI_COLOR_DATA_DIR") or (Path(os.getenv("DB_PATH", "users.sqlite3")).resolve().parent / "ai_color_training"))
+DATASET = ROOT / "dataset"
+MODELS = ROOT / "models"
+REPORT = ROOT / "training_report.json"
 
-def _decode(raw):
-    if not raw or len(raw)>8*1024*1024: raise ValueError("ไฟล์ภาพว่างหรือมีขนาดเกิน 8 MB")
-    image=cv2.imdecode(np.frombuffer(raw,dtype=np.uint8),cv2.IMREAD_COLOR)
-    if image is None or min(image.shape[:2])<80: raise ValueError("ภาพไม่ถูกต้องหรือเล็กกว่า 80 x 80 พิกเซล")
+
+def _decode(raw: bytes):
+    if not raw or len(raw) > 8 * 1024 * 1024:
+        raise ValueError("ไฟล์ภาพว่างหรือมีขนาดเกิน 8 MB")
+    image = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if image is None or min(image.shape[:2]) < 80:
+        raise ValueError("ภาพไม่ถูกต้องหรือเล็กกว่า 80 x 80 พิกเซล")
     return image
 
+
 def _roi(image):
-    h,w=image.shape[:2]
-    crop=image[int(h*.18):int(h*.82),int(w*.22):int(w*.78)]
-    if crop.size==0: raise ValueError("แยกบริเวณตัวอย่างจากภาพไม่ได้")
+    h, w = image.shape[:2]
+    crop = image[int(h * .18):int(h * .82), int(w * .22):int(w * .78)]
+    if crop.size == 0:
+        raise ValueError("แยกบริเวณตัวอย่างจากภาพไม่ได้")
     return crop
 
+
 def _features(image):
-    crop=_roi(image)
-    spaces=(cv2.cvtColor(crop,cv2.COLOR_BGR2RGB),cv2.cvtColor(crop,cv2.COLOR_BGR2HSV),cv2.cvtColor(crop,cv2.COLOR_BGR2LAB))
-    result=[]
+    crop = _roi(image)
+    spaces = (
+        cv2.cvtColor(crop, cv2.COLOR_BGR2RGB),
+        cv2.cvtColor(crop, cv2.COLOR_BGR2HSV),
+        cv2.cvtColor(crop, cv2.COLOR_BGR2LAB),
+    )
+    result = []
     for space in spaces:
         for channel in cv2.split(space):
-            hist=cv2.calcHist([channel],[0],None,[16],[0,256]).flatten()
-            hist=hist/max(float(hist.sum()),1.0)
+            hist = cv2.calcHist([channel], [0], None, [16], [0, 256]).flatten()
+            hist = hist / max(float(hist.sum()), 1.0)
             result.extend(hist.tolist())
-            result.extend([float(np.mean(channel)),float(np.std(channel))])
-    return np.asarray(result,dtype=np.float32)
+            result.extend([float(np.mean(channel)), float(np.std(channel))])
+    return np.asarray(result, dtype=np.float32)
 
-def save_sample(analyte,level,raw):
-    if analyte not in ANALYTES or level not in LEVELS_BY_ANALYTE[analyte]: raise ValueError("ชนิดสารหรือระดับสีไม่ถูกต้อง")
-    image=_decode(raw)
-    folder=DATASET/analyte/str(level); folder.mkdir(parents=True,exist_ok=True)
-    path=folder/(uuid.uuid4().hex+".jpg")
-    ok,buf=cv2.imencode(".jpg",image,[cv2.IMWRITE_JPEG_QUALITY,94])
-    if not ok: raise ValueError("บันทึกภาพไม่สำเร็จ")
+
+def save_sample(analyte, level, raw):
+    if analyte not in ANALYTES or level not in LEVELS_BY_ANALYTE[analyte]:
+        raise ValueError("ชนิดสารหรือระดับอ้างอิงไม่ถูกต้อง")
+    image = _decode(raw)
+    folder = DATASET / analyte / str(level)
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / (uuid.uuid4().hex + ".jpg")
+    ok, buf = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 94])
+    if not ok:
+        raise ValueError("บันทึกภาพไม่สำเร็จ")
     path.write_bytes(buf.tobytes())
-    return {"analyte":analyte,"level":level,"count":len(list(folder.glob("*.jpg")))}
+    return {"analyte": analyte, "level": level, "count": len(list(folder.glob("*.jpg")))}
+
 
 def dataset_summary():
-    samples={}
-    for a in ANALYTES:
-        samples[a]={str(k):len(list((DATASET/a/str(k)).glob("*.jpg"))) if (DATASET/a/str(k)).exists() else 0 for k in LEVELS_BY_ANALYTE[a]}
-    report=json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.exists() else None
-    return {"samples":samples,"minimum_per_level":MIN_PER_CLASS,"report":report}
+    samples = {}
+    for analyte in ANALYTES:
+        samples[analyte] = {
+            str(level): len(list((DATASET / analyte / str(level)).glob("*.jpg")))
+            if (DATASET / analyte / str(level)).exists() else 0
+            for level in LEVELS_BY_ANALYTE[analyte]
+        }
+    report = json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.exists() else None
+    return {"samples": samples, "minimum_per_level": MIN_PER_CLASS, "report": report}
 
-def _load(a):
-    feats,imgs,labels=[],[],[]
-    for level in LEVELS_BY_ANALYTE[a]:
-        folder=DATASET/a/str(level); files=sorted(folder.glob("*.jpg")) if folder.exists() else []
-        if len(files)<MIN_PER_CLASS: raise ValueError(f"{a} ระดับ {level} มี {len(files)} ภาพ ต้องมีอย่างน้อย {MIN_PER_CLASS} ภาพ")
-        for f in files:
-            im=_decode(f.read_bytes()); feats.append(_features(im)); imgs.append(_cnn_input(im)); labels.append(level)
-    return np.asarray(feats),np.asarray(imgs),np.asarray(labels,dtype=np.int64)
 
-def _cnn(class_count):
+def _load(analyte):
+    features, labels = [], []
+    for level in LEVELS_BY_ANALYTE[analyte]:
+        folder = DATASET / analyte / str(level)
+        files = sorted(folder.glob("*.jpg")) if folder.exists() else []
+        if len(files) < MIN_PER_CLASS:
+            raise ValueError(
+                f"{analyte} ระดับ {level} มี {len(files)} ภาพ ต้องมีอย่างน้อย {MIN_PER_CLASS} ภาพ"
+            )
+        for path in files:
+            image = _decode(path.read_bytes())
+            features.append(_features(image))
+            labels.append(level)
+    return np.asarray(features, dtype=np.float32), np.asarray(labels, dtype=np.int64)
+
+
 def train_compare(analytes=None):
-    MODELS.mkdir(parents=True,exist_ok=True)
-    report={"models":{},"minimum_per_level":MIN_PER_CLASS}
-    for a in (analytes or ANALYTES):
-        if a not in ANALYTES: raise ValueError("ชนิดสารไม่ถูกต้อง")
+    MODELS.mkdir(parents=True, exist_ok=True)
+    report = {"models": {}, "minimum_per_level": MIN_PER_CLASS}
+    for analyte in (analytes or ANALYTES):
+        if analyte not in ANALYTES:
+            raise ValueError("ชนิดสารไม่ถูกต้อง")
         try:
-            x,xi,y=_load(a)
+            x, y = _load(analyte)
         except ValueError as exc:
-            report.setdefault("skipped",{})[a]=str(exc)
+            report.setdefault("skipped", {})[analyte] = str(exc)
             continue
-        xt,xv,yt,yv,it,iv=train_test_split(x,y,xi,test_size=.2,random_state=42,stratify=y)
-        candidates={}
-        estimators={
-          "random_forest":RandomForestClassifier(n_estimators=250,class_weight="balanced",random_state=42),
-          "svm":make_pipeline(StandardScaler(),SVC(C=3,kernel="rbf",probability=True,class_weight="balanced",random_state=42))}
-        for name,model in estimators.items():
-            model.fit(xt,yt); pred=model.predict(xv)
-            candidates[name]={"model":model,"accuracy":float(accuracy_score(yv,pred)),"f1":float(f1_score(yv,pred,average="macro",zero_division=0))}
-        winner=max(candidates,key=lambda n:(candidates[n]["f1"],candidates[n]["accuracy"]))
-        metrics={}
-        for name,c in candidates.items():
-            metrics[name]={"accuracy":round(c["accuracy"],4),"macro_f1":round(c["f1"],4)}
-            joblib.dump(c["model"],MODELS/f"{a}_{name}.joblib")
-        report["models"][a]={"winner":winner,"metrics":metrics,"samples":int(len(y)),"levels":list(levels)}
+
+        x_train, x_test, y_train, y_test = train_test_split(
+            x, y, test_size=0.2, random_state=42, stratify=y
+        )
+        estimators = {
+            "random_forest": RandomForestClassifier(
+                n_estimators=250, class_weight="balanced", random_state=42
+            ),
+            "svm": make_pipeline(
+                StandardScaler(),
+                SVC(C=3, kernel="rbf", probability=True, class_weight="balanced", random_state=42),
+            ),
+        }
+        candidates = {}
+        for name, model in estimators.items():
+            model.fit(x_train, y_train)
+            prediction = model.predict(x_test)
+            candidates[name] = {
+                "model": model,
+                "accuracy": float(accuracy_score(y_test, prediction)),
+                "f1": float(f1_score(y_test, prediction, average="macro", zero_division=0)),
+            }
+
+        winner = max(candidates, key=lambda name: (candidates[name]["f1"], candidates[name]["accuracy"]))
+        metrics = {}
+        for name, candidate in candidates.items():
+            metrics[name] = {
+                "accuracy": round(candidate["accuracy"], 4),
+                "macro_f1": round(candidate["f1"], 4),
+            }
+            joblib.dump(candidate["model"], MODELS / f"{analyte}_{name}.joblib")
+
+        report["models"][analyte] = {
+            "winner": winner,
+            "metrics": metrics,
+            "samples": int(len(y)),
+            "levels": list(LEVELS_BY_ANALYTE[analyte]),
+        }
+
     if not report["models"]:
-        details="; ".join(report.get("skipped",{}).values()) or "ยังไม่มีข้อมูลครบ"
-        raise ValueError("ยังไม่มีชนิดสารใดมีภาพครบทุกระดับอ้างอิง: "+details)
-    REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+        details = "; ".join(report.get("skipped", {}).values()) or "ยังไม่มีข้อมูลครบ"
+        raise ValueError("ยังไม่มีชนิดสารใดมีภาพครบทุกระดับอ้างอิง: " + details)
+
+    REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
 
-def predict(analyte,raw):
-    if analyte not in ANALYTES: raise ValueError("ชนิดสารไม่ถูกต้อง")
-    if not REPORT.exists(): raise ValueError("ยังไม่มีโมเดลที่ฝึกแล้ว")
-    meta=json.loads(REPORT.read_text(encoding="utf-8")).get("models",{}).get(analyte)
-    if not meta: raise ValueError(f"ยังไม่มีโมเดลสำหรับ {analyte}")
-    image=_decode(raw); winner=meta["winner"]
-    probs=joblib.load(MODELS/f"{analyte}_{winner}.joblib").predict_proba(_features(image).reshape(1,-1))[0]
-    class_index=int(np.argmax(probs)); value=int(meta["levels"][class_index]); conf=float(probs[class_index])
-    return {"analyte":analyte,"value":value,"confidence":round(conf,4),"model":winner,"uncertain":conf<.70,"warning":"ความมั่นใจต่ำ ควรถ่ายซ้ำ" if conf<.70 else None}
+
+def predict(analyte, raw):
+    if analyte not in ANALYTES:
+        raise ValueError("ชนิดสารไม่ถูกต้อง")
+    if not REPORT.exists():
+        raise ValueError("ยังไม่มีโมเดลที่ฝึกแล้ว")
+    metadata = json.loads(REPORT.read_text(encoding="utf-8")).get("models", {}).get(analyte)
+    if not metadata:
+        raise ValueError(f"ยังไม่มีโมเดลสำหรับ {analyte}")
+
+    image = _decode(raw)
+    winner = metadata["winner"]
+    model = joblib.load(MODELS / f"{analyte}_{winner}.joblib")
+    probabilities = model.predict_proba(_features(image).reshape(1, -1))[0]
+    class_index = int(np.argmax(probabilities))
+    value = int(model.classes_[class_index])
+    confidence = float(probabilities[class_index])
+    return {
+        "analyte": analyte,
+        "value": value,
+        "confidence": round(confidence, 4),
+        "model": winner,
+        "uncertain": confidence < 0.70,
+        "warning": "ความมั่นใจต่ำ ควรถ่ายซ้ำ" if confidence < 0.70 else None,
+    }
