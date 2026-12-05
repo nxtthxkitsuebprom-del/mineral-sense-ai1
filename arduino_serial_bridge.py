@@ -29,8 +29,9 @@ class ArduinoBridge:
 
     def start(self):
         if not self.port:
-            print('[ARDUINO] Disabled. Set ARDUINO_PORT=COM12 to enable.')
-            # return
+            print('[ARDUINO] Disabled. Set ARDUINO_PORT to the Arduino serial port.')
+            self.events.put('ERR,SERIAL_PORT_NOT_CONFIGURED')
+            return
         self.thread = threading.Thread(target=self._run, daemon=True, name='arduino-serial')
         self.thread.start()
 
@@ -271,4 +272,6 @@ class ArduinoBridge:
                             print('[ARDUINO] No ACK:', payload)
             except (OSError, serial.SerialException) as exc:
                 print('[ARDUINO] Port unavailable:', exc)
+                # Stop camera progression immediately; queued ACKs must not mask a lost link.
+                self.events.put('ERR,SERIAL_DISCONNECTED')
                 self.stop_event.wait(3.0)
