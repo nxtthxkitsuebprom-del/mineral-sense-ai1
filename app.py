@@ -314,6 +314,12 @@ def admin_page(): return send_from_directory(FRONTEND, 'admin.html')
 @login_required
 def dashboard_page(): return send_from_directory(FRONTEND, 'dashboard.html')
 
+@app.get('/ai-training')
+@login_required
+def ai_training_page():
+    return send_from_directory(FRONTEND, 'ai_training.html')
+
+
 @app.get('/history')
 @login_required
 def history_page(): return send_from_directory(FRONTEND, 'history.html')
@@ -334,6 +340,101 @@ def javascript(): return send_from_directory(FRONTEND, 'app.js')
 
 @app.get('/chatbot.js')
 def chatbot_javascript(): return send_from_directory(FRONTEND, 'chatbot.js')
+
+
+# ---- AI color-training workspace (authenticated members only) ----
+_AI_TRAIN_STATE = {'running': False, 'done': False, 'error': None, 'report': None}
+_AI_TRAIN_LOCK = threading.Lock()
+
+
+def _run_ai_color_training(analytes):
+    try:
+        from ai_color_training import train_compare
+        report = train_compare(analytes)
+        with _AI_TRAIN_LOCK:
+            _AI_TRAIN_STATE.update(running=False, done=True, error=None, report=report)
+    except Exception as exc:
+        app.logger.exception('AI color training failed')
+        with _AI_TRAIN_LOCK:
+            _AI_TRAIN_STATE.update(running=False, done=True, error=str(exc)[:500], report=None)
+
+
+@app.get('/api/ai-color/dataset')
+@login_required
+def ai_color_dataset():
+    try:
+        from ai_color_training import dataset_summary
+        return jsonify(dataset_summary())
+    except Exception as exc:
+        app.logger.exception('Unable to read AI color dataset')
+        return jsonify(ok=False, error='อ่าน Dataset ไม่สำเร็จ: ' + str(exc)[:250]), 500
+
+
+@app.post('/api/ai-color/sample')
+@login_required
+def ai_color_sample():
+    image = request.files.get('image')
+    analyte = str(request.form.get('analyte') or '')
+    try:
+        level = int(request.form.get('level'))
+    except (TypeError, ValueError):
+        return jsonify(ok=False, error='กรุณาเลือกระดับสี 0-4'), 400
+    if image is None:
+        return jsonify(ok=False, error='กรุณาเลือกภาพตัวอย่าง'), 400
+    if image.mimetype not in ('image/jpeg', 'image/png'):
+        return jsonify(ok=False, error='รองรับเฉพาะภาพ JPG หรือ PNG'), 400
+    try:
+        from ai_color_training import save_sample
+        result = save_sample(analyte, level, image.read())
+        return jsonify(ok=True, sample=result), 201
+    except ValueError as exc:
+        return jsonify(ok=False, error=str(exc)), 400
+    except Exception:
+        app.logger.exception('Unable to save AI color sample')
+        return jsonify(ok=False, error='บันทึกภาพตัวอย่างไม่สำเร็จ'), 500
+
+
+@app.post('/api/ai-color/train')
+@login_required
+def ai_color_train():
+    payload = request.get_json(silent=True) or {}
+    selected = str(payload.get('analyte') or 'all')
+    analytes = None if selected == 'all' else [selected]
+    if analytes and selected not in ('pH', 'N', 'P', 'K'):
+        return jsonify(ok=False, error='ชนิดสารไม่ถูกต้อง'), 400
+    with _AI_TRAIN_LOCK:
+        if _AI_TRAIN_STATE['running']:
+            return jsonify(ok=False, error='มีงานฝึกโมเดลกำลังทำงานอยู่'), 409
+        _AI_TRAIN_STATE.update(running=True, done=False, error=None, report=None)
+    threading.Thread(target=_run_ai_color_training, args=(analytes,), daemon=True,
+                     name='ai-color-training').start()
+    return jsonify(ok=True, running=True, message='เริ่มฝึกโมเดลแล้ว'), 202
+
+
+@app.get('/api/ai-color/train/status')
+@login_required
+def ai_color_train_status():
+    with _AI_TRAIN_LOCK:
+        state = dict(_AI_TRAIN_STATE)
+    return jsonify(state)
+
+
+@app.post('/api/ai-color/predict')
+@login_required
+def ai_color_predict():
+    image = request.files.get('image')
+    analyte = str(request.form.get('analyte') or '')
+    if image is None or image.mimetype not in ('image/jpeg', 'image/png'):
+        return jsonify(ok=False, error='กรุณาเลือกภาพ JPG หรือ PNG'), 400
+    try:
+        from ai_color_training import predict
+        return jsonify(ok=True, **predict(analyte, image.read()))
+    except ValueError as exc:
+        return jsonify(ok=False, error=str(exc)), 400
+    except Exception:
+        app.logger.exception('AI color prediction failed')
+        return jsonify(ok=False, error='ทำนายภาพไม่สำเร็จ กรุณาตรวจสอบโมเดลและ Logs'), 500
+
 
 @app.get('/health')
 def health():
