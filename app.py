@@ -1391,18 +1391,32 @@ def camera_live_value():
         token_row=c.execute("SELECT value_json FROM app_settings WHERE key='camera_reset_token'").fetchone()
         current_reset_token=int(token_row['value_json']) if token_row else 0
         # ป้องกันแพ็กเก็ตเก่าที่ค้างระหว่างกดล้าง ไม่ให้ย้อนมาล็อกค่าในรอบใหม่
-        if submitted_reset_token is not None:
-            try:
-                if int(submitted_reset_token) != current_reset_token:
-                    return jsonify(ok=False,reset_required=True,error='รอบตรวจเปลี่ยนแล้ว กรุณาอ่านสถานะรอบใหม่'),409
-            except (TypeError,ValueError):
-                return jsonify(error='reset_token ไม่ถูกต้อง'),400
+        if submitted_reset_token is None:
+            return jsonify(ok=False,error='ต้องส่ง reset_token ของรอบปัจจุบัน'),400
+        try:
+            if int(submitted_reset_token) != current_reset_token:
+                return jsonify(ok=False,reset_required=True,error='รอบตรวจเปลี่ยนแล้ว กรุณาอ่านสถานะรอบใหม่'),409
+        except (TypeError,ValueError):
+            return jsonify(error='reset_token ไม่ถูกต้อง'),400
         locked={row['type'] for row in c.execute('SELECT type FROM camera_live_values').fetchall()}
         if item['type'] in locked:
-            return jsonify(ok=True,already_locked=True,locked_type=item['type'],
+            # Idempotent retry: the first POST may have committed while its HTTP reply was lost.
+            owner_row=c.execute("SELECT value_json FROM app_settings WHERE key='camera_cycle_owner'").fetchone()
+            owner=str(owner_row['value_json']) if owner_row else ''
+            cycle_saved=bool(owner and c.execute(
+                'SELECT 1 FROM camera_cycle_saves WHERE username=? AND cycle_token=?',
+                (owner,str(current_reset_token))).fetchone())
+            return jsonify(ok=True,saved=True,already_locked=True,cycle_saved=cycle_saved,
+                           locked_type=item['type'],
                            locked_types=[k for k in CAMERA_SCAN_ORDER if k in locked],
                            message='ชนิดนี้ถูกบันทึกแล้วในรอบปัจจุบัน')
-        # ล็อกค่าแรกของแต่ละชนิดไว้จนกว่าผู้ใช้จะกดปุ่มล้างค่า
+        expected=next_camera_type(locked)
+        if item['type'] != expected:
+            return jsonify(ok=False,order_error=True,expected_type=expected,
+                           received_type=item['type'],
+                           locked_types=[k for k in CAMERA_SCAN_ORDER if k in locked],
+                           error='ลำดับการตรวจต้องเป็น pH -> N -> P -> K'),409
+        # ล็อกค่าแรกของแต่ละชนิดไว้จนกว่าจะเริ่ม reset_token รอบใหม่
         c.execute('INSERT INTO camera_live_values(type,reading_json,updated_at) VALUES(?,?,?)',
                   (item['type'],json.dumps(item,ensure_ascii=False),now))
         # ถ้ามีคำขอสแกนที่กำลังทำอยู่ ให้ผูกข้อมูลกับบัญชีผู้ใช้ด้วยเหมือนเดิม
@@ -1413,12 +1427,25 @@ def camera_live_value():
                              VALUES(?,?,?,?,?) ON CONFLICT(username,request_id,type)
                              DO UPDATE SET reading_json=excluded.reading_json,updated_at=excluded.updated_at''',
                           (req['username'],rid,item['type'],json.dumps(item,ensure_ascii=False),now))
+        cycle_saved=False
+        if item['type']=='K':
+            owner_row=c.execute("SELECT value_json FROM app_settings WHERE key='camera_cycle_owner'").fetchone()
+            owner=str(owner_row['value_json']) if owner_row else ''
+            if not owner:
+                raise RuntimeError('ยังไม่มีบัญชีเจ้าของรอบกล้อง จึงบันทึกประวัติรอบไม่ได้')
+            cycle_saved=autosave_camera_cycle(c,owner)
+            cycle_saved=cycle_saved or bool(c.execute(
+                'SELECT 1 FROM camera_cycle_saves WHERE username=? AND cycle_token=?',
+                (owner,str(current_reset_token))).fetchone())
+            if not cycle_saved:
+                raise RuntimeError('บันทึกประวัติ pH/N/P/K แบบครบชุดไม่สำเร็จ')
     now_locked=locked|{item['type']}
-    return jsonify(ok=True,saved=True,updated_at=now,locked_type=item['type'],
+    return jsonify(ok=True,saved=True,cycle_saved=cycle_saved,updated_at=now,
+                   locked_type=item['type'],
                    locked_types=[k for k in CAMERA_SCAN_ORDER if k in now_locked],
                    remaining_types=[k for k in CAMERA_SCAN_ORDER if k not in now_locked],
                    complete=all(k in now_locked for k in CAMERA_SCAN_ORDER),
-                   message='บันทึกค่าแรกของชนิดนี้แล้ว จะไม่รับซ้ำจนกว่าจะล้างค่า')
+                   message='บันทึกค่าแล้ว จะไม่รับซ้ำจนกว่าจะล้างค่า')
 
 
 @app.get('/api/camera/locked-types')

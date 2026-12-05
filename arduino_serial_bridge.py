@@ -78,16 +78,24 @@ class ArduinoBridge:
                     self.pending = None
 
     def ack_camera_position(self, index):
-        """Queue position acknowledgement, deduplicated until Arduino confirms."""
+        """Queue one position ACK; True means it was accepted into the serial queue."""
+        try:
+            index = int(index)
+        except (TypeError, ValueError):
+            return False
+        if index not in (0, 1, 2, 3):
+            return False
         with self.lock:
             generation = self.generation
-            key = (generation, int(index))
+            key = (generation, index)
             if key in self.camera_acks_queued:
-                return
+                return True
             self.camera_acks_queued.add(key)
         if not self._enqueue(('CAMERA_ACK,{}'.format(index), generation)):
             with self.lock:
                 self.camera_acks_queued.discard(key)
+            return False
+        return True
 
     def _enqueue(self, item):
         try:
@@ -190,6 +198,7 @@ class ArduinoBridge:
             self.events.put(line)
         elif line.startswith('ERR,'):
             print('[ARDUINO] Rejected:', line)
+            self.events.put(line)
 
     def _run(self):
         try:
@@ -252,8 +261,10 @@ class ArduinoBridge:
                                         self.pending = None
                         else:
                             if payload.startswith('CAMERA_ACK,'):
+                                index = int(payload.split(',')[1])
                                 with self.lock:
-                                    self.camera_acks_queued.discard((generation, int(payload.split(',')[1])))
+                                    self.camera_acks_queued.discard((generation, index))
+                                self.events.put('CAMERA_ACK_FAILED,{}'.format(index))
                             with self.lock:
                                 if self.pending == payload:
                                     self.pending = None
