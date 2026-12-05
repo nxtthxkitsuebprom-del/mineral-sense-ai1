@@ -928,3 +928,55 @@ body.login-professional:before {
   .login-professional .login-benefits { grid-template-columns:1fr; }
   .login-professional .login-benefits span { min-height:44px; }
 }
+
+
+/* ===== Richer but professional colour accents across the workspace ===== */
+:root { --pro-forest:#123f35; --pro-emerald:#087f5b; --pro-teal:#0e7490; --pro-gold:#d59b35; }
+body.farm-page { background:radial-gradient(ellipse at 5% 0%,rgba(14,116,144,.09),transparent 28%),radial-gradient(ellipse at 95% 24%,rgba(8,127,91,.08),transparent 30%),linear-gradient(180deg,#eef5f2 0%,#f7f9f8 42%,#eef4f1 100%); }
+.farm-topbar { border-bottom-color:#cbded4; box-shadow:0 4px 18px rgba(18,63,53,.08); }
+.farm-topbar .brand-icon { background:linear-gradient(145deg,#d8f2e4,#b7e3d0); color:#145440; }
+.project-banner { background:linear-gradient(112deg,#123f35 0%,#087f5b 54%,#0e7490 100%); box-shadow:0 14px 34px rgba(8,91,70,.20); }
+.project-banner:after { border-color:#ffffff35; box-shadow:0 0 0 28px #ffffff12,0 0 0 58px #ffffff0a; }
+.project-mark { background:linear-gradient(145deg,#f4d78e,#f0b84f); box-shadow:0 8px 20px rgba(4,42,31,.22); }
+.farm-heading .eyebrow,.panel-title .eyebrow { color:#168260 !important; }
+.scan-progress { background:linear-gradient(145deg,#fff,#edf7f1); border-color:#b9d9c8; box-shadow:0 6px 16px rgba(18,63,53,.06); }
+.progress-track i { background:linear-gradient(90deg,#0e7490,#0b9b70,#d59b35); }
+.farm-nutrients .nutrient-card { position:relative; overflow:hidden; border:1px solid #dce7e1; box-shadow:0 8px 22px rgba(25,60,43,.07); transition:transform .18s ease,box-shadow .18s ease; }
+.farm-nutrients .nutrient-card:hover { transform:translateY(-3px); box-shadow:0 14px 28px rgba(25,60,43,.11); }
+.farm-nutrients .nutrient-card.ph { background:linear-gradient(155deg,#fff 0%,#f3efff 100%); border-top:5px solid #7757c8; }
+.farm-nutrients .nutrient-card.n { background:linear-gradient(155deg,#fff 0%,#eaf8ef 100%); border-top:5px solid #15966a; }
+.farm-nutrients .nutrient-card.p { background:linear-gradient(155deg,#fff 0%,#fff5e6 100%); border-top:5px solid #d88a22; }
+.farm-nutrients .nutrient-card.k { background:linear-gradient(155deg,#fff 0%,#fff0ed 100%); border-top:5px solid #d65c55; }
+.farm-nutrients .nutrient-card.ph .big-value { color:#6847b7 !important; }
+.farm-nutrients .nutrient-card.n .big-value { color:#087f5b !important; }
+.farm-nutrients .nutrient-card.p .big-value { color:#b76a0c !important; }
+.farm-nutrients .nutrient-card.k .big-value { color:#c24743 !important; }
+.farm-panel { background:linear-gradient(145deg,#fff 0%,#fbfdfc 100%); border-color:#d7e5dd; box-shadow:0 8px 24px rgba(20,66,47,.055); }
+.panel-title>span { background:linear-gradient(145deg,#dff4e8,#ccebdd); color:#116348; box-shadow:inset 0 1px 0 #fff; }
+.soil-summary .panel-title>span { background:linear-gradient(145deg,#dff2e8,#c6e8d7); }
+.improve-panel .panel-title>span { background:linear-gradient(145deg,#fff1d5,#f8dfaa); }
+.gemini-advisor { border-top:4px solid #0e7490; background:linear-gradient(145deg,#fff 0%,#f0f8fa 100%); }
+.gemini-advisor .panel-title>span { background:linear-gradient(145deg,#d8eff4,#c1e4eb); color:#0e7490; }
+.gemini-quick button { border:1px solid #c9e1d7; border-radius:10px; background:#eff8f3; color:#17583f; }
+.gemini-quick button:hover { background:#dff1e7; border-color:#8fc7aa; }
+.gemini-chat-log { border-color:#d7e8e1; background:#f7fbf9; }
+.crop-card { border-color:#d8e8df; background:linear-gradient(150deg,#fff 0%,#f0f8f3 100%); box-shadow:0 5px 15px rgba(24,71,52,.045); }
+.crop-card .crop-rank { background:#e9e2fb; color:#6547a7 !important; }
+.crop-card .crop-group { background:#e4f3eb; color:#176747 !important; }
+.crop-score b { color:#087f5b !important; }
+.crop-score-track i { background:linear-gradient(90deg,#0e7490,#15966a,#d59b35); }
+.soil-type-grid article,.crop-library-grid article { border:1px solid #dce8e1; border-radius:14px; background:linear-gradient(145deg,#fff,#f2f8f4); box-shadow:0 5px 16px rgba(24,71,52,.045); }
+.soil-type-grid article:nth-child(2) { background:linear-gradient(145deg,#fff,#eef5fb); }
+.soil-type-grid article:nth-child(3) { background:linear-gradient(145deg,#fff,#f3f0fb); }
+.soil-type-grid article:nth-child(4) { background:linear-gradient(145deg,#fff,#fff6e8); }
+.history-record { border:1px solid #dce8e1; border-radius:12px; background:#fff; box-shadow:0 4px 13px rgba(24,71,52,.04); }
+.history-record>summary { background:linear-gradient(90deg,#f2f8f4,#f8fbfa); }
+.history-record[open] { border-color:#9ecdb4; }
+.history-record[open]>summary { background:#eaf5ee; }
+.export-panel { background:linear-gradient(130deg,#fff 0%,#f1f8f4 100%); }
+.export-panel .btn { background:linear-gradient(110deg,#145440,#087f5b); color:#fff !important; }
+.header-clock time { color:#0c7655 !important; }
+.header-account-icon { background:linear-gradient(145deg,#d9f1e4,#bde5d2); }
+.header-logout { color:#a33c35 !important; border-color:#efd3cf; background:#fff7f6; }
+.header-logout:hover { background:#ffebe8; border-color:#e9b8b1; }
+@media(prefers-reduced-motion:reduce) { .farm-nutrients .nutrient-card { transition:none; } .farm-nutrients .nutrient-card:hover { transform:none; } }
