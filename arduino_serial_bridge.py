@@ -25,7 +25,9 @@ class ArduinoBridge:
         self.camera_acks_queued = set()
         self.registration_fields = {}
         self.registration_results = queue.Queue()
-        self.registration_busy = False\n        self.connected = False\n        self.last_error = None
+        self.registration_busy = False
+        self.connected = False
+        self.last_error = None
 
     def start(self):
         if not self.port:
@@ -134,7 +136,8 @@ class ArduinoBridge:
                 status = self.registration_results.get_nowait()
             except queue.Empty:
                 break
-            conn.write((status + '\n').encode('ascii'))
+            conn.write((status + '
+').encode('ascii'))
             conn.flush()
             self.registration_busy = False
             print('[NEXTION] Registration:', status)
@@ -226,7 +229,8 @@ class ArduinoBridge:
                                 if generation != self.generation:
                                     break
                             # Do not flush incoming data: it may contain a Nextion STOP.
-                            conn.write((payload + '\n').encode('ascii'))
+                            conn.write((payload + '
+').encode('ascii'))
                             conn.flush()
                             deadline = time.monotonic() + 2.0
                             while time.monotonic() < deadline and not self.stop_event.is_set():
