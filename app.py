@@ -361,6 +361,15 @@ def camera_frame_upload():
         _CAMERA_FRAME.update(data=raw, seen=time.monotonic())
     return jsonify(ok=True, received=True)
 
+@app.get('/api/camera/frame')
+@login_required
+def camera_frame_preview():
+    raw = _latest_camera_frame()
+    response = app.response_class(raw, mimetype='image/jpeg')
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    response.headers['Pragma'] = 'no-cache'
+    return response
+
 
 def _latest_camera_frame():
     with _CAMERA_FRAME_LOCK:
@@ -419,11 +428,41 @@ def _run_ai_color_training(analytes):
 @login_required
 def ai_color_dataset():
     try:
-        from ai_color_training import dataset_summary
-        return jsonify(dataset_summary())
+        from ai_color_training import dataset_summary, DATASET, LEVELS_BY_ANALYTE
+        summary = dataset_summary()
+        summary['images'] = {
+            analyte: {
+                str(level): sorted(
+                    path.name for path in (DATASET / analyte / str(level)).glob('*.jpg')
+                ) if (DATASET / analyte / str(level)).exists() else []
+                for level in LEVELS_BY_ANALYTE[analyte]
+            } for analyte in LEVELS_BY_ANALYTE
+        }
+        return jsonify(summary)
     except Exception as exc:
         app.logger.exception('Unable to read AI color dataset')
         return jsonify(ok=False, error='อ่าน Dataset ไม่สำเร็จ: ' + str(exc)[:250]), 500
+
+
+@app.get('/api/ai-color/sample-image/<analyte>/<int:level>/<filename>')
+@login_required
+def ai_color_sample_image(analyte, level, filename):
+    from pathlib import Path
+    from flask import send_file
+    from werkzeug.utils import secure_filename
+    from ai_color_training import DATASET, LEVELS_BY_ANALYTE
+    if analyte not in LEVELS_BY_ANALYTE or level not in LEVELS_BY_ANALYTE[analyte]:
+        return jsonify(error='ชนิดตัวอย่างไม่ถูกต้อง'), 404
+    safe_name = secure_filename(filename)
+    if safe_name != filename or not safe_name.endswith('.jpg'):
+        return jsonify(error='ชื่อไฟล์ไม่ถูกต้อง'), 404
+    folder = (DATASET / analyte / str(level)).resolve()
+    target = (folder / safe_name).resolve()
+    if target.parent != folder or not target.is_file():
+        return jsonify(error='ไม่พบภาพตัวอย่าง'), 404
+    response = send_file(target, mimetype='image/jpeg', conditional=True)
+    response.headers['Cache-Control'] = 'private, max-age=60'
+    return response
 
 
 @app.post('/api/ai-color/sample')
