@@ -1008,3 +1008,17 @@ body.ms-dashboard .ms-carousel .ms-slide:not([hidden]) {animation:ms-slide-in .3
 @media(max-width:1100px) and (min-width:901px){body.ms-dashboard .ms-layout{grid-template-columns:240px minmax(0,1fr);gap:16px}}
 @media(max-width:900px){body.ms-dashboard .ms-layout{display:block;padding:12px}body.ms-dashboard .ms-sidebar{padding:14px}body.ms-dashboard .ms-sidebar nav{gap:5px;margin-top:8px}body.ms-dashboard .ms-sidebar a{font-size:15px;min-height:44px;padding:9px 12px}body.ms-dashboard .project-banner{padding-block:18px}}
 @media(prefers-reduced-motion:reduce){body.ms-dashboard .ms-carousel .ms-slide:not([hidden]){animation:none}}
+
+/* Illustrated login, scoped away from dashboard and history */
+body.login-body.login-professional{background:radial-gradient(ellipse at 10% 12%,#c4e9d9,transparent 45%),radial-gradient(ellipse at 88% 12%,#fce7bc,transparent 35%),radial-gradient(ellipse at 85% 85%,#c8e6f7,transparent 40%),#f2f8f4}
+body.login-professional .login-professional-shell{width:min(100%,1360px);grid-template-columns:minmax(0,1.55fr) minmax(370px,470px);grid-template-rows:auto auto auto auto;gap:16px clamp(30px,5vw,78px);align-items:center}
+body.login-professional .login-brand{grid-column:1;grid-row:1}
+body.login-professional .login-sign{font-size:clamp(30px,3.5vw,54px)}
+body.login-professional .login-brand p{font-size:clamp(15px,1.4vw,19px);max-width:720px}
+body.login-professional .login-card{grid-column:2;grid-row:1 / span 4;min-width:0}
+body.login-professional .ms-login-art{grid-column:1;grid-row:2;margin:0;min-width:0;padding:12px;background:#ffffffb0;border:1px solid #d0e8db;border-radius:28px;box-shadow:0 15px 38px #24594c12}
+body.login-professional .ms-login-art svg{display:block;width:100%;height:auto;max-height:410px}
+body.login-professional .ms-login-art figcaption{text-align:center;padding:8px 4px 4px;color:#386b59!important;font-size:14px;font-weight:500}
+body.login-professional .login-benefits{grid-column:1;grid-row:3;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+body.login-professional .login-decoration{grid-column:1;grid-row:4;margin:0}
+@media(max-width:900px){body.login-professional .login-professional-shell{max-width:580px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto;gap:18px}body.login-professional .login-brand{grid-row:1;text-align:center}body.login-professional .login-brand p{margin:12px auto 0}body.login-professional .login-card{grid-column:1;grid-row:2}body.login-professional .ms-login-art{grid-row:3}body.login-professional .login-benefits{grid-row:4;grid-template-columns:1fr}body.login-professional .login-decoration{grid-row:5;text-align:center}}
