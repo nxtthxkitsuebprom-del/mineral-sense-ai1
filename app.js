@@ -651,6 +651,8 @@ if (profileForm) {
     api("/api/me")
       .then(user => {
         accountName.textContent = user.display_name || user.username || "ผู้ใช้งาน";
+        const avatar = document.getElementById("header-profile-avatar");
+        if (avatar && user.avatar) renderAvatar(avatar, user.avatar);
       })
       .catch(() => {
         accountName.textContent = "ไม่สามารถโหลดบัญชีได้";

@@ -2,16 +2,17 @@
 <html lang="th">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>บัญชีของฉัน | น้องดิน</title><link rel="stylesheet" href="/styles.css">
+  <title>บัญชีของฉัน | MINERAL SENSE AI</title><link rel="stylesheet" href="/styles.css">
 </head>
-<body>
+<body class="ms-account-page">
 <header class="topbar">
-  <a class="brand" href="/dashboard"><span class="brand-icon">🌱</span><span>น้องดิน<small>SOIL FRIEND</small></span></a>
+  <a class="brand" href="/dashboard"><span class="brand-icon">🌱</span><span>MINERAL SENSE AI<small>SOIL NUTRIENT ANALYZER</small></span></a>
+  <a class="ms-account-back" href="/dashboard" aria-label="กลับหน้าวิเคราะห์ดิน">← กลับหน้าหลัก</a>
   <details class="mobile-menu"><summary aria-label="เปิดเมนู"><span class="menu-icon">☰</span><span>เมนู</span></summary><nav><a class="nav-link" href="/dashboard">หน้าหลัก</a><a class="nav-link" href="/knowledge">ความรู้เกษตร</a><a class="nav-link active" href="/account">บัญชีของฉัน</a><button class="nav-logout" data-logout>ออกจากระบบ</button></nav></details>
 </header>
 <main class="page account-page">
   <section class="profile-card">
-    <div class="avatar" id="profile-avatar">🌻</div><div><p class="eyebrow">MY ACCOUNT</p><h2 id="profile-name">กำลังโหลด...</h2><button type="button" class="link-edit" id="edit-name-shortcut">✏️ แก้ไขชื่อ / รูปโปรไฟล์</button><p class="muted">สมาชิก Soil Friend</p></div>
+    <div class="avatar" id="profile-avatar">🌻</div><div><p class="eyebrow">MY ACCOUNT</p><h2 id="profile-name">กำลังโหลด...</h2><button type="button" class="link-edit" id="edit-name-shortcut">✏️ แก้ไขชื่อ / รูปโปรไฟล์</button><p class="muted">สมาชิก MINERAL SENSE AI</p></div>
   </section>
   <section class="account-details">
     <div class="detail-row"><span>ชื่อผู้ใช้</span><b id="profile-username">-</b></div>
@@ -40,7 +41,7 @@
   </section>
   <section class="farm-panel standard-panel"><div class="panel-title"><span>🔎</span><div><p class="eyebrow">ESTIMATED READING RANGE</p><h2>ช่วงค่าประมาณที่ระบบกล้องใช้เป็นแนวทาง</h2><p class="muted">ช่วงมาตรฐานสามารถปรับได้ที่หน้าแอดมิน และกล้องจะโหลดค่าใหม่อัตโนมัติ</p></div></div><div class="standard-grid"><div><b>pH</b><strong>4.50–7.50</strong><span>ช่วงอ่านค่าตามชุดทดสอบ</span></div><div><b>N · ไนโตรเจน</b><strong>0–4</strong><span>ระดับตามชุดทดสอบ</span></div><div><b>P · ฟอสฟอรัส</b><strong>0–4</strong><span>ระดับตามชุดทดสอบ</span></div><div><b>K · โพแทสเซียม</b><strong>0–4</strong><span>ระดับตามชุดทดสอบ</span></div></div><p class="standard-note">การเปลี่ยนช่วงค่า: เข้าหน้า /admin → มาตรฐานการอ่าน เพื่อแก้ไขและบันทึกได้ตลอดเวลา</p></section>
   <div class="account-note">🌱 <div><b>เติบโตไปพร้อมกับดิน</b><p>ผลวิเคราะห์ล่าสุดของคุณจะอยู่ในหน้า “ผลวิเคราะห์” จนกว่าจะกดล้างผล</p></div></div>
-  <button class="btn btn-outline" data-logout>ออกจากระบบ</button>
+  <div class="ms-account-actions"><a class="ms-account-back" href="/dashboard">← กลับหน้าหลัก</a><button class="btn btn-outline" data-logout>ออกจากระบบ</button></div>
 </main>
 <script src="/app.js"></script>
 <script src="/chatbot.js" defer></script>

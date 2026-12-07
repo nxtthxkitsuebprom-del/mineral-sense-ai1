@@ -1143,3 +1143,16 @@ body.login-professional .login-decoration{grid-column:1;grid-row:4;margin:0}
   body.ms-dashboard .nutrient-grid { grid-template-columns:minmax(0,1fr); }
   body.ms-dashboard .ms-carousel-controls { gap:2px; }
 }
+
+/* Account navigation: distinct from signing out */
+.ms-profile-link{cursor:pointer;text-decoration:none;border-radius:10px;padding-block:5px;padding-right:8px;min-height:44px}
+.ms-profile-link:hover,.ms-profile-link:focus-visible{background:#e5f3eb;outline:2px solid #87bfa6;outline-offset:2px}
+.ms-profile-link .header-account-icon{overflow:hidden}
+.ms-profile-link .header-account-icon img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+body.ms-account-page .topbar{gap:12px}
+body.ms-account-page .ms-account-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:12px;background:#e6f5eb;color:#145440!important;font-weight:600;white-space:nowrap;text-decoration:none}
+body.ms-account-page .topbar .ms-account-back{margin-left:auto}
+body.ms-account-page .ms-account-back:hover,body.ms-account-page .ms-account-back:focus-visible{background:#ccebd9;outline:2px solid #087f5b;outline-offset:2px}
+body.ms-account-page .ms-account-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+body.ms-account-page .ms-account-actions .btn{margin:0}
+@media(max-width:600px){body.ms-account-page .topbar{height:auto;min-height:66px;flex-wrap:wrap;padding:8px 12px}body.ms-account-page .topbar .brand{flex:1 1 auto;min-width:0;font-size:15px}body.ms-account-page .topbar .brand small{font-size:9px}body.ms-account-page .topbar .ms-account-back{font-size:12px;padding:8px 10px}body.ms-account-page .topbar .mobile-menu{margin-left:0}}
