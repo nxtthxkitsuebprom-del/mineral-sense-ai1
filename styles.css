@@ -980,3 +980,31 @@ body.farm-page { background:radial-gradient(ellipse at 5% 0%,rgba(14,116,144,.09
 .header-logout { color:#a33c35 !important; border-color:#efd3cf; background:#fff7f6; }
 .header-logout:hover { background:#ffebe8; border-color:#e9b8b1; }
 @media(prefers-reduced-motion:reduce) { .farm-nutrients .nutrient-card { transition:none; } .farm-nutrients .nutrient-card:hover { transform:none; } }
+
+
+/* Mineral Sense workspace refresh */
+body.farm-page.ms-dashboard {
+ background-color:#e4f4eb;
+ background-image:radial-gradient(ellipse at 4% 8%,#f9dca4a6 0%,transparent 33%),radial-gradient(ellipse at 96% 12%,#a4d8f1b3 0%,transparent 38%),radial-gradient(ellipse at 25% 75%,#a8e4b7a6 0%,transparent 44%),radial-gradient(ellipse at 85% 85%,#d8c9f2a3 0%,transparent 40%),linear-gradient(135deg,#f2fbdf,#e3f5ef 48%,#e2effb);
+ background-attachment:fixed;
+}
+body.ms-dashboard .project-banner {background:linear-gradient(110deg,#124b39,#087f5b 57%,#09647d);padding-block:26px}
+body.ms-dashboard .project-banner h1,body.ms-dashboard .project-banner .project-kicker,body.ms-dashboard .project-banner p {color:#fff!important;text-shadow:0 2px 4px #092f3840}
+body.ms-dashboard .project-banner .project-kicker {color:#d5f7e7!important}
+body.ms-dashboard .project-banner h1 {font-size:clamp(21px,2.3vw,34px);line-height:1.4}
+body.ms-dashboard .ms-layout {grid-template-columns:280px minmax(0,1fr);gap:24px}
+body.ms-dashboard .ms-sidebar {padding:22px 18px;background:linear-gradient(165deg,#fff,#f3fbf4);border:1px solid #c7e2d4;box-shadow:0 8px 28px #124b3912}
+body.ms-dashboard .ms-sidebar strong {font-size:15px;color:#155740!important;font-weight:700;letter-spacing:.09em}
+body.ms-dashboard .ms-sidebar nav {gap:7px;margin-top:18px}
+body.ms-dashboard .ms-sidebar a {font-size:16px;line-height:1.45;min-height:48px;padding:12px 13px;color:#174b3b!important;border-radius:12px;font-weight:500;display:flex;align-items:center;gap:8px}
+body.ms-dashboard .ms-sidebar a:hover,body.ms-dashboard .ms-sidebar a:focus-visible,body.ms-dashboard .ms-sidebar a[aria-current=page] {background:#d8f1e2;color:#075c42!important}
+body.ms-dashboard .ms-carousel {background:linear-gradient(115deg,#154c3c,#087f5b 65%,#0e7490);box-shadow:0 10px 25px #125a4420}
+body.ms-dashboard .ms-carousel[data-ms-current="1"] {background:linear-gradient(115deg,#17513e,#348444 70%,#507928)}
+body.ms-dashboard .ms-carousel[data-ms-current="2"] {background:linear-gradient(115deg,#204365,#146c85 70%,#087f72)}
+body.ms-dashboard .ms-carousel-controls button {color:#fff!important}
+body.ms-dashboard .ms-carousel-controls [data-ms-play] {font-size:15px;width:42px;height:38px;border-radius:12px}
+body.ms-dashboard .ms-carousel .ms-slide:not([hidden]) {animation:ms-slide-in .35s ease both}
+@keyframes ms-slide-in {from{opacity:.45;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:1100px) and (min-width:901px){body.ms-dashboard .ms-layout{grid-template-columns:240px minmax(0,1fr);gap:16px}}
+@media(max-width:900px){body.ms-dashboard .ms-layout{display:block;padding:12px}body.ms-dashboard .ms-sidebar{padding:14px}body.ms-dashboard .ms-sidebar nav{gap:5px;margin-top:8px}body.ms-dashboard .ms-sidebar a{font-size:15px;min-height:44px;padding:9px 12px}body.ms-dashboard .project-banner{padding-block:18px}}
+@media(prefers-reduced-motion:reduce){body.ms-dashboard .ms-carousel .ms-slide:not([hidden]){animation:none}}
