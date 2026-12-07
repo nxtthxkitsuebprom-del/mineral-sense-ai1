@@ -1022,3 +1022,124 @@ body.login-professional .ms-login-art figcaption{text-align:center;padding:8px 4
 body.login-professional .login-benefits{grid-column:1;grid-row:3;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
 body.login-professional .login-decoration{grid-column:1;grid-row:4;margin:0}
 @media(max-width:900px){body.login-professional .login-professional-shell{max-width:580px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto;gap:18px}body.login-professional .login-brand{grid-row:1;text-align:center}body.login-professional .login-brand p{margin:12px auto 0}body.login-professional .login-card{grid-column:1;grid-row:2}body.login-professional .ms-login-art{grid-row:3}body.login-professional .login-benefits{grid-row:4;grid-template-columns:1fr}body.login-professional .login-decoration{grid-row:5;text-align:center}}
+
+
+/* Responsive touch workspace: desktop rules remain unchanged above 900px
+   unless the primary input is a touch screen. */
+@media (max-width:900px), (max-width:1400px) and (hover:none) and (pointer:coarse) {
+  html { -webkit-text-size-adjust:100%; }
+  body.ms-dashboard { background-attachment:scroll; }
+  body.ms-dashboard .ms-layout { display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%;padding:14px; }
+  body.ms-dashboard .farm-main { min-width:0;width:100%;padding:0 0 calc(100px + env(safe-area-inset-bottom,0px)); }
+  body.ms-dashboard .farm-topbar { height:auto;min-height:72px;flex-wrap:wrap;gap:8px;padding:10px 16px;position:sticky;top:0; }
+  body.ms-dashboard .farm-topbar .brand { flex:1 1 0;min-width:0; }
+  body.ms-dashboard .primary-nav { display:none; }
+  body.ms-dashboard .mobile-menu { display:block;order:1;flex:none;margin-left:auto; }
+  body.ms-dashboard .mobile-menu summary { min-height:44px; }
+  body.ms-dashboard .header-tools { order:2;flex:1 1 100%;min-width:0;margin:0;gap:10px;justify-content:space-between;padding-top:8px;border-top:1px solid #dbe7e1; }
+  body.ms-dashboard .header-clock { align-items:flex-start;flex:1 1 0;min-width:0; }
+  body.ms-dashboard .header-clock time { white-space:normal;line-height:1.4;font-size:12px; }
+  body.ms-dashboard .header-account { flex:0 1 auto;margin-left:0;min-width:0; }
+  body.ms-dashboard .header-logout { min-height:44px; }
+  body.ms-dashboard .ms-sidebar { position:static;max-height:none;min-width:0;width:100%;margin:0;padding:14px;overflow:visible; }
+  body.ms-dashboard .ms-sidebar nav { display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:4px 2px 8px;margin:6px 0 0;scrollbar-width:thin;overscroll-behavior-inline:contain; }
+  body.ms-dashboard .ms-sidebar a { flex:0 0 auto;white-space:nowrap;min-height:44px;padding:10px 12px;background:#edf7f1;font-size:14px; }
+  body.ms-dashboard .project-banner { padding:18px;gap:12px;min-height:0; }
+  body.ms-dashboard .project-banner > div { min-width:0; }
+  body.ms-dashboard .project-banner h1 { font-size:clamp(19px,3.2vw,28px);overflow-wrap:anywhere; }
+  body.ms-dashboard .project-decor { display:none; }
+  body.ms-dashboard .ms-carousel { padding:16px;margin:12px 0;min-width:0; }
+  body.ms-dashboard .ms-carousel .ms-slide { min-height:155px;gap:12px; }
+  body.ms-dashboard .ms-slide > div { min-width:0; }
+  body.ms-dashboard .ms-slide h2 { font-size:clamp(19px,3.1vw,26px);line-height:1.45; }
+  body.ms-dashboard .ms-slide > span { flex:none;font-size:clamp(38px,7vw,68px); }
+  body.ms-dashboard .ms-carousel-controls { gap:8px; }
+  body.ms-dashboard .ms-carousel-controls button { min-width:44px;min-height:44px; }
+  body.ms-dashboard .ms-dots { gap:0; }
+  body.ms-dashboard .farm-heading { align-items:center;gap:12px;flex-wrap:wrap; }
+  body.ms-dashboard .farm-panel,body.ms-dashboard .nutrient-card { min-width:0;overflow-wrap:anywhere; }
+  body.ms-dashboard .nutrient-grid,body.ms-dashboard .analysis-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
+  body.ms-dashboard .crop-grid,body.ms-dashboard .crop-library-grid,body.ms-dashboard .soil-type-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  body.ms-dashboard .panel-title > div { min-width:0; }
+  body.ms-dashboard .panel-title h2 { font-size:clamp(17px,2.5vw,24px);line-height:1.45; }
+  body.ms-dashboard .history-chart-panel canvas { max-width:100%; }
+  body.ms-dashboard .ms-fab { right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:1100; }
+  body.ms-dashboard .ms-fab button,body.ms-dashboard .ms-fab a { width:54px;height:54px; }
+  body.ms-dashboard [id] { scroll-margin-top:145px; }
+  body.login-body.login-professional { padding:24px 18px; }
+  body.login-professional .login-professional-shell { max-width:690px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto;gap:18px; }
+  body.login-professional .login-brand { grid-column:1;grid-row:1;text-align:center;min-width:0; }
+  body.login-professional .login-sign { font-size:clamp(24px,5vw,40px);gap:9px; }
+  body.login-professional .login-brand p { margin:10px auto 0; }
+  body.login-professional .login-card { grid-column:1;grid-row:2;width:100%;min-width:0; }
+  body.login-professional .ms-login-art { grid-column:1;grid-row:3; }
+  body.login-professional .login-benefits { grid-column:1;grid-row:4;grid-template-columns:repeat(3,minmax(0,1fr)); }
+  body.login-professional .login-decoration { grid-column:1;grid-row:5;text-align:center; }
+  body.login-professional .login-card input,body.ms-dashboard .gemini-advisor input,body.ms-dashboard .gemini-advisor textarea,.account-page input,.account-page select,.admin-wrap input { font-size:16px!important; }
+  .account-page,.knowledge-page,.admin-wrap { width:100%;min-width:0; }
+  .account-page .profile-card,.account-page .avatar-upload,.account-page .avatar-upload-actions,.admin-wrap .admin-head { flex-wrap:wrap; }
+  .account-page .detail-row { overflow-wrap:anywhere; }
+  .admin-wrap .admin-panel { overflow-x:auto; }
+}
+@media (min-width:901px) and (max-width:1400px) and (hover:none) and (pointer:coarse) and (orientation:landscape) {
+  body.ms-dashboard .ms-layout { grid-template-columns:210px minmax(0,1fr);gap:16px; }
+  body.ms-dashboard .ms-sidebar { position:sticky;top:145px;max-height:calc(100vh - 160px);overflow:auto; }
+  body.ms-dashboard .ms-sidebar nav { display:grid;overflow:visible; }
+  body.ms-dashboard .ms-sidebar a { white-space:normal; }
+  body.login-professional .login-professional-shell { max-width:1150px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:14px 24px; }
+  body.login-professional .login-card { grid-column:2;grid-row:1 / span 4; }
+  body.login-professional .ms-login-art { grid-row:2; }
+  body.login-professional .login-benefits { grid-row:3; }
+  body.login-professional .login-decoration { grid-row:4; }
+}
+@media (max-width:600px) {
+  body.ms-dashboard .ms-layout { padding:10px;gap:10px; }
+  body.ms-dashboard .farm-topbar { padding:8px 12px; }
+  body.ms-dashboard .farm-topbar .brand { font-size:15px;gap:6px; }
+  body.ms-dashboard .farm-topbar .brand small { font-size:9px;letter-spacing:.06em; }
+  body.ms-dashboard .header-tools { flex-wrap:wrap;gap:6px; }
+  body.ms-dashboard .header-account { padding-left:6px; }
+  body.ms-dashboard .header-clock time { font-size:10px; }
+  body.ms-dashboard .header-logout { padding:6px 9px;font-size:11px; }
+  body.ms-dashboard .ms-sidebar { padding:10px; }
+  body.ms-dashboard .ms-sidebar strong { font-size:13px; }
+  body.ms-dashboard .project-banner { padding:14px; }
+  body.ms-dashboard .project-mark { flex:0 0 45px;width:45px;height:45px;font-size:25px; }
+  body.ms-dashboard .project-kicker { font-size:9px;letter-spacing:.08em; }
+  body.ms-dashboard .project-banner h1 { font-size:19px; }
+  body.ms-dashboard .ms-carousel { padding:14px; }
+  body.ms-dashboard .ms-carousel .ms-slide { min-height:160px;align-items:center; }
+  body.ms-dashboard .ms-slide h2 { font-size:19px; }
+  body.ms-dashboard .ms-slide p { font-size:13px;line-height:1.6; }
+  body.ms-dashboard .ms-slide > span { font-size:36px; }
+  body.ms-dashboard .ms-carousel-controls { gap:4px; }
+  body.ms-dashboard .ms-dots button { min-width:34px; }
+  body.ms-dashboard .farm-heading { align-items:stretch;flex-direction:column; }
+  body.ms-dashboard .scan-progress { width:100%;max-width:none; }
+  body.ms-dashboard .farm-panel { padding:15px; }
+  body.ms-dashboard .analysis-grid,body.ms-dashboard .crop-grid,body.ms-dashboard .crop-library-grid,body.ms-dashboard .soil-type-grid { grid-template-columns:minmax(0,1fr); }
+  body.ms-dashboard .nutrient-grid { gap:9px; }
+  body.ms-dashboard .nutrient-card { padding:12px; }
+  body.ms-dashboard .nutrient-top { flex-wrap:wrap; }
+  body.ms-dashboard .nutrient-card .big-value { font-size:clamp(26px,7vw,36px); }
+  body.ms-dashboard .nutrient-card h3 small { display:block; }
+  body.ms-dashboard .history-record-head { flex-wrap:wrap; }
+  body.ms-dashboard .export-panel .btn { flex:1 1 135px;min-height:44px; }
+  body.ms-dashboard .ms-accordion summary { min-height:44px;overflow-wrap:anywhere; }
+  body.ms-dashboard .gemini-chat-form { grid-template-columns:minmax(0,1fr); }
+  body.ms-dashboard .gemini-advisor { padding:15px!important; }
+  body.login-body.login-professional { padding:20px 12px; }
+  body.login-professional .login-professional-shell { gap:14px; }
+  body.login-professional .login-card { padding:22px 16px; }
+  body.login-professional .login-benefits { grid-template-columns:minmax(0,1fr); }
+  body.login-professional .auth-tab { min-height:44px; }
+  body.login-professional .login-sign:before { width:40px;height:40px;flex-basis:40px;font-size:23px; }
+  .account-page .standard-grid,.knowledge-page .knowledge-columns,.admin-wrap .range-form { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:360px) {
+  body.ms-dashboard .header-clock { flex-basis:100%; }
+  body.ms-dashboard .header-account { border:0; }
+  body.ms-dashboard .ms-slide > span { font-size:29px; }
+  body.ms-dashboard .nutrient-grid { grid-template-columns:minmax(0,1fr); }
+  body.ms-dashboard .ms-carousel-controls { gap:2px; }
+}
