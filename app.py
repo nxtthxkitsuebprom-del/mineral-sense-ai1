@@ -1,5 +1,5 @@
 """Shared-camera Soil Nutrient Analyzer web application."""
-import base64, binascii, json, os, re, sqlite3, secrets, threading, time
+import base64, binascii, json, os, re, sqlite3, secrets, threading, time, hashlib
 import urllib.request, urllib.error, urllib.parse
 from dotenv import load_dotenv
 
@@ -154,6 +154,11 @@ def init_postgres():
         for key, value in defaults.items():
             c.execute('INSERT INTO app_settings(key,value_json) VALUES(%s,%s) ON CONFLICT(key) DO NOTHING', (key,value))
         _migrate_reading_ranges(c)
+        c.execute("""CREATE TABLE IF NOT EXISTS password_resets (
+    username TEXT PRIMARY KEY REFERENCES users(username),
+    token_hash TEXT NOT NULL UNIQUE, email TEXT NOT NULL,
+    password_hash TEXT NOT NULL, expires_at BIGINT NOT NULL,
+    requested_at BIGINT NOT NULL)""")
 
 
 @contextmanager
@@ -216,6 +221,11 @@ def init_db():
         if not c.execute("SELECT 1 FROM app_settings WHERE key='camera_cycle_owner'").fetchone():
             c.execute("INSERT INTO app_settings(key,value_json) VALUES('camera_cycle_owner','')")
         _migrate_reading_ranges(c)
+        c.execute("""CREATE TABLE IF NOT EXISTS password_resets (
+    username TEXT PRIMARY KEY REFERENCES users(username),
+    token_hash TEXT NOT NULL UNIQUE, email TEXT NOT NULL,
+    password_hash TEXT NOT NULL, expires_at BIGINT NOT NULL,
+    requested_at BIGINT NOT NULL)""")
 
 if DATABASE_URL:
     init_postgres()
@@ -974,10 +984,105 @@ def admin_overview():
         reqs.append(item)
     return jsonify(ok=True, users=[dict(u) for u in users], requests=reqs, counts=counts, total_users=len(users))
 
+@app.get('/reset-password')
+def reset_password_page():
+    response = send_from_directory(FRONTEND, 'login.html')
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['Referrer-Policy'] = 'no-referrer'
+    return response
+
+
+def _reset_mail_config():
+    key = os.getenv('RESEND_API_KEY', '').strip()
+    sender = os.getenv('RESET_EMAIL_FROM', '').strip()
+    origin = os.getenv('PUBLIC_BASE_URL', 'https://mineral-sense-ai1.onrender.com').strip().rstrip('/')
+    parsed = urllib.parse.urlsplit(origin)
+    if not key or not sender or parsed.scheme != 'https' or not parsed.netloc or parsed.path or parsed.query or parsed.fragment or parsed.username:
+        return None
+    return key, sender, origin
+
+
+def _send_reset_email(config, email, token):
+    key, sender, origin = config
+    link = origin + '/reset-password#token=' + token
+    payload = json.dumps({'from': sender, 'to': [email],
+        'subject': 'MINERAL SENSE AI - ตั้งรหัสผ่านใหม่',
+        'text': 'เปิดลิงก์นี้เพื่อตั้งรหัสผ่านใหม่ (ใช้ได้ครั้งเดียว ภายใน 15 นาที):\n' + link + '\nหากไม่ได้ร้องขอ โปรดเพิกเฉยต่ออีเมลนี้'}).encode('utf-8')
+    req = urllib.request.Request('https://api.resend.com/emails', data=payload,
+        headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json', 'User-Agent': 'MineralSenseAI/1.0'}, method='POST')
+    with urllib.request.urlopen(req, timeout=10) as response:
+        if not 200 <= response.status < 300:
+            raise RuntimeError('Email delivery rejected')
+
+
 @app.post('/api/forgot-password')
 def forgot_password():
-    # Deliberately do not allow username-only password resets on a public service.
-    return jsonify(error='เพื่อความปลอดภัย กรุณาติดต่อผู้ดูแลระบบเพื่อยืนยันตัวตนและรีเซ็ตรหัสผ่าน'),501
+    config = _reset_mail_config()
+    if not config:
+        return jsonify(error='ระบบส่งอีเมลยังไม่ได้เปิดใช้งาน กรุณาติดต่อผู้ดูแลระบบ'), 503
+    p = request.get_json(silent=True) or {}
+    if not isinstance(p, dict):
+        return jsonify(error='ข้อมูลไม่ถูกต้อง'), 400
+    username = str(p.get('username', '')).strip()
+    email = str(p.get('email', '')).strip()
+    if not 3 <= len(username) <= 40 or not 3 <= len(email) <= 120 or not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email):
+        return jsonify(error='กรุณากรอกชื่อผู้ใช้และอีเมลให้ถูกต้อง'), 400
+    generic = 'หากชื่อผู้ใช้และอีเมลตรงกับบัญชี ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ กรุณาตรวจกล่องจดหมายและจดหมายขยะ'
+    now = int(time.time())
+    token = secrets.token_urlsafe(32)
+    digest = hashlib.sha256(token.encode()).hexdigest()
+    with db() as c:
+        user = c.execute('SELECT username,email,password_hash FROM users WHERE username=?', (username,)).fetchone()
+        if not user or not user['email'] or user['email'].strip().lower() != email.lower():
+            return jsonify(ok=True, message=generic)
+        cur = c.execute("""INSERT INTO password_resets(username,token_hash,email,password_hash,expires_at,requested_at)
+            VALUES(?,?,?,?,?,?) ON CONFLICT(username) DO UPDATE SET token_hash=excluded.token_hash,
+            email=excluded.email,password_hash=excluded.password_hash,expires_at=excluded.expires_at,
+            requested_at=excluded.requested_at WHERE password_resets.requested_at <= ?""",
+            (username,digest,user['email'],user['password_hash'],now+900,now,now-60))
+        if cur.rowcount != 1:
+            return jsonify(ok=True,message=generic)
+        destination = user['email']
+    try:
+        _send_reset_email(config, destination, token)
+    except Exception:
+        app.logger.warning('Password reset email delivery failed')
+        # Invalidate an undelivered token without touching a newer request.
+        with db() as c:
+            c.execute('UPDATE password_resets SET expires_at=0 WHERE token_hash=?', (digest,))
+    return jsonify(ok=True,message=generic)
+
+
+@app.post('/api/reset-password')
+def reset_password():
+    p = request.get_json(silent=True) or {}
+    if not isinstance(p, dict):
+        return jsonify(error='ข้อมูลไม่ถูกต้อง'),400
+    token = p.get('token')
+    password = p.get('password')
+    if not isinstance(token,str) or not re.fullmatch(r'[A-Za-z0-9_-]{43}',token):
+        return jsonify(error='ลิงก์ไม่ถูกต้องหรือหมดอายุ'),400
+    if not isinstance(password,str) or not 8 <= len(password) <= 128 or password != p.get('confirm_password'):
+        return jsonify(error='รหัสผ่านต้องมี 8–128 ตัวอักษร และกรอกยืนยันให้ตรงกัน'),400
+    digest = hashlib.sha256(token.encode()).hexdigest()
+    now = int(time.time())
+    with db() as c:
+        if not DATABASE_URL:
+            c.execute('BEGIN IMMEDIATE')
+        row = c.execute('SELECT username,email,password_hash FROM password_resets WHERE token_hash=? AND expires_at>?', (digest,now)).fetchone()
+        if not row:
+            return jsonify(error='ลิงก์ไม่ถูกต้อง หมดอายุ หรือถูกใช้งานแล้ว'),400
+        # Claim exactly once, then bind the reset to the unchanged account credentials.
+        cur = c.execute('DELETE FROM password_resets WHERE token_hash=? AND expires_at>?', (digest,now))
+        if cur.rowcount != 1:
+            return jsonify(error='ลิงก์ไม่ถูกต้อง หมดอายุ หรือถูกใช้งานแล้ว'),400
+        cur = c.execute('UPDATE users SET password_hash=? WHERE username=? AND email=? AND password_hash=?',
+            (generate_password_hash(password),row['username'],row['email'],row['password_hash']))
+        if cur.rowcount != 1:
+            return jsonify(error='ข้อมูลบัญชีเปลี่ยนแปลง กรุณาขอลิงก์ใหม่'),400
+    session.clear()
+    return jsonify(ok=True,message='เปลี่ยนรหัสผ่านสำเร็จ กรุณาเข้าสู่ระบบด้วยรหัสใหม่')
+
 
 @app.post('/api/logout')
 def logout():

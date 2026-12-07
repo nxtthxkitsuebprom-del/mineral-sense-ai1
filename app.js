@@ -36,7 +36,30 @@ async function submitAuth(form, endpoint, errorSelector, successMessage) {
 const registerForm = $("#register-form");
 if (registerForm) submitAuth(registerForm, "/api/register", "#register-error");
 const forgotForm = $("#forgot-form");
-if (forgotForm) submitAuth(forgotForm, "/api/forgot-password", "#forgot-error", "เปลี่ยนรหัสผ่านแล้ว กรุณาเข้าสู่ระบบ");
+if (forgotForm) submitAuth(forgotForm, "/api/forgot-password", "#forgot-error");
+const resetForm = $("#reset-password-form");
+if (resetForm && location.pathname === "/reset-password") {
+  const token = new URLSearchParams(location.hash.slice(1)).get("token") || "";
+  history.replaceState(null, "", "/reset-password");
+  document.querySelectorAll("[data-auth-panel]").forEach(panel => panel.hidden = panel !== resetForm);
+  document.querySelectorAll("[data-auth]").forEach(tab => tab.classList.remove("active"));
+  $("#auth-description").textContent = "ตั้งรหัสผ่านใหม่จากลิงก์ในอีเมล";
+  const status = $("#reset-error");
+  const button = resetForm.querySelector("button[type=submit]");
+  if (!token) { status.textContent = "ลิงก์ไม่ถูกต้อง กรุณาขอลิงก์ใหม่"; button.disabled = true; }
+  resetForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    button.disabled = true;
+    try {
+      const data = Object.fromEntries(new FormData(resetForm).entries());
+      const result = await api("/api/reset-password", {method:"POST",body:JSON.stringify({...data,token})});
+      resetForm.reset();
+      resetForm.querySelectorAll("input").forEach(input => input.disabled = true);
+      status.textContent = result.message;
+      $("#reset-login-link").hidden = false;
+    } catch (error) { status.textContent = error.message; button.disabled = false; }
+  });
+}
 
 // ---------- หน้าเข้าสู่ระบบ ----------
 const loginForm = $("#login-form");
