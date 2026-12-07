@@ -317,7 +317,7 @@ def dashboard_page(): return send_from_directory(FRONTEND, 'dashboard.html')
 @app.get('/ai-training')
 @login_required
 def ai_training_page():
-    return send_from_directory(FRONTEND, 'ai_training.html')
+    return redirect('/dashboard')
 
 
 @app.get('/history')
