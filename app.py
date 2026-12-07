@@ -96,6 +96,17 @@ def postgres_db():
         adapter.close()
 
 
+def _migrate_reading_ranges(conn):
+    """Apply the new kit scale once per database; retain later admin edits."""
+    marker = 'reading_scale_v2'
+    # Claim the migration atomically to avoid duplicate updates across workers.
+    cursor = conn.execute("INSERT INTO app_settings(key,value_json) VALUES(?,?) ON CONFLICT(key) DO NOTHING", (marker, '1'))
+    if cursor.rowcount == 0:
+        return
+    ranges = {'pH':[4.5,7.5],'N':[0.0,4.0],'P':[0.0,4.0],'K':[0.0,4.0]}
+    conn.execute("INSERT INTO app_settings(key,value_json) VALUES('accepted_ranges',?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json", (json.dumps(ranges),))
+
+
 def init_postgres():
     """Create persistent tables in Supabase PostgreSQL (no SQLite file used)."""
     statements = [
@@ -138,10 +149,11 @@ def init_postgres():
             c.execute(statement)
         defaults = {
             'camera_reset_token': '0', 'camera_cycle_owner': '',
-            'accepted_ranges': json.dumps({'pH':[1.,14.], 'N':[70.,125.], 'P':[20.,60.], 'K':[140.,180.]})
+            'accepted_ranges': json.dumps({'pH':[4.5,7.5],'N':[0.0,4.0],'P':[0.0,4.0],'K':[0.0,4.0]})
         }
         for key, value in defaults.items():
             c.execute('INSERT INTO app_settings(key,value_json) VALUES(%s,%s) ON CONFLICT(key) DO NOTHING', (key,value))
+        _migrate_reading_ranges(c)
 
 
 @contextmanager
@@ -203,22 +215,7 @@ def init_db():
         # เจ้าของรอบกล้อง: ป้องกันบัญชีอื่นเห็น/บันทึกค่าจากรอบของผู้ใช้ปัจจุบัน
         if not c.execute("SELECT 1 FROM app_settings WHERE key='camera_cycle_owner'").fetchone():
             c.execute("INSERT INTO app_settings(key,value_json) VALUES('camera_cycle_owner','')")
-        if not c.execute("SELECT 1 FROM app_settings WHERE key='accepted_ranges'").fetchone():
-            defaults={'pH':[1.0,14.0],'N':[70.0,125.0],'P':[20.0,60.0],'K':[140.0,180.0]}
-            c.execute('INSERT INTO app_settings(key,value_json) VALUES(?,?)',('accepted_ranges',json.dumps(defaults)))
-        else:
-            # Update only the untouched built-in defaults; preserve any admin-customized ranges.
-            row=c.execute("SELECT value_json FROM app_settings WHERE key='accepted_ranges'").fetchone()
-            try:
-                current=json.loads(row['value_json']) if row else {}
-                previous_defaults=[
-                    {'pH':[1.0,14.0],'N':[70.0,125.0],'P':[10.0,50.0],'K':[130.0,180.0]},
-                    {'pH':[1.0,14.0],'N':[70.0,125.0],'P':[20.0,60.0],'K':[155.0,170.0]},
-                ]
-                if current in previous_defaults:
-                    c.execute("UPDATE app_settings SET value_json=? WHERE key='accepted_ranges'",(json.dumps(defaults),))
-            except (ValueError,TypeError):
-                pass
+        _migrate_reading_ranges(c)
 
 if DATABASE_URL:
     init_postgres()
@@ -1298,7 +1295,7 @@ def get_accepted_ranges(conn=None):
     returned None in that case, causing every live-value upload (including P)
     to fail before it could be written to camera_live_values.
     """
-    defaults={'pH':[1.0,14.0],'N':[70.0,125.0],'P':[20.0,60.0],'K':[140.0,180.0]}
+    defaults={'pH':[4.5,7.5],'N':[0.0,4.0],'P':[0.0,4.0],'K':[0.0,4.0]}
     if conn is not None:
         row=conn.execute("SELECT value_json FROM app_settings WHERE key='accepted_ranges'").fetchone()
         if row:
