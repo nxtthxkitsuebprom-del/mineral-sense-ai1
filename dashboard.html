@@ -2,11 +2,71 @@
 <html lang="th">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MINERAL SENSE AI | Soil Nutrient Analyzer</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/gemini_advisor_styles.css">
+<title>MINERAL SENSE AI | Soil Nutrient Analyzer</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/gemini_advisor_styles.css?v=20261208-voice-ui-2">
 <style>
 .ms-dashboard .ms-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;max-width:1600px;margin:auto;padding:20px 24px}.ms-dashboard .farm-main{width:100%;max-width:none;min-width:0;margin:0;padding:0 0 90px}.ms-sidebar{align-self:start;position:sticky;top:100px;background:#fff;border:1px solid #d7e5dd;border-radius:16px;padding:16px;max-height:calc(100vh - 120px);overflow:auto}.ms-sidebar strong{font-size:11px;letter-spacing:.12em;color:#087f5b}.ms-sidebar nav{display:grid;gap:5px;margin-top:12px}.ms-sidebar a{display:block;padding:10px;border-radius:9px;color:#234d40;text-decoration:none;font-size:14px}.ms-sidebar a:hover,.ms-sidebar a:focus-visible{background:#e4f3eb}.ms-dashboard [id]{scroll-margin-top:110px}.ms-carousel{margin:18px 0;padding:20px 24px;background:linear-gradient(120deg,#153e34,#087f5b);color:white;border-radius:16px}.ms-carousel .ms-slide{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:145px}.ms-carousel .ms-slide[hidden],#ms-radial[hidden]{display:none!important}.ms-slide h2,.ms-slide p,.ms-slide small{color:white!important;margin:6px 0}.ms-slide a{display:inline-block;margin-top:8px;color:white!important;text-decoration:underline}.ms-slide>span{font-size:clamp(40px,7vw,85px)}.ms-carousel-controls{display:flex;align-items:center;justify-content:center;gap:14px}.ms-carousel-controls button{cursor:pointer;border:1px solid #ffffff90;background:transparent;color:white;border-radius:50%;width:38px;height:38px;font-size:23px}.ms-dots{display:flex;gap:8px}.ms-dots button{width:24px;height:24px;border:0;position:relative}.ms-dots button:after{content:'';position:absolute;inset:7px;border-radius:50%;background:#ffffff70}.ms-dots button[aria-current=true]:after{background:white}.ms-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ms-accordion{display:grid;gap:10px}.ms-accordion details{background:#f6faf7;border:1px solid #d7e5dd;border-radius:12px}.ms-accordion summary{padding:14px;cursor:pointer;font-weight:600;color:#145440}.ms-accordion details>div{padding:0 16px 16px}.ms-fab{position:fixed;bottom:24px;right:24px;z-index:90}.ms-fab button,.ms-fab a{display:grid;place-content:center;text-align:center;border:1px solid #b8dfce;background:#087f5b;color:white!important;border-radius:50%;width:60px;height:60px;text-decoration:none;box-shadow:0 5px 18px #123f3533;cursor:pointer}.ms-fab button{font-size:32px}.ms-fab a{position:absolute;bottom:0;right:0;transform:translate(var(--x),var(--y));font-size:20px;line-height:1.2}.ms-fab small{font-size:11px;color:white!important}.ms-fab button[aria-expanded=true]{background:#123f35}.ms-dashboard :is(.ms-sidebar,.ms-carousel,.ms-accordion,.ms-fab) :focus-visible{outline:3px solid #d59b35;outline-offset:3px}@media(max-width:900px){.ms-dashboard .ms-layout{display:block;padding:12px}.ms-sidebar{position:static;max-height:none;margin-bottom:12px;padding:10px}.ms-sidebar nav{display:flex;overflow-x:auto;white-space:nowrap;margin-top:5px}.ms-sidebar a{flex:none}.ms-carousel{padding:16px}.ms-fab{bottom:18px;right:18px}} 
 body.farm-page.ms-dashboard:not(.history-page) .soil-types-panel{display:block!important}
-</style></head>
+</style>
+<style id="gemini-voice-ui-critical">
+/* Critical inline fallback: ensures the Live Assistant controls never render as browser-default buttons. */
+body.ms-dashboard .gemini-advisor .gemini-live-panel{
+ display:block!important;position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ margin:24px 0 16px!important;padding:clamp(20px,3vw,34px)!important;
+ border:1px solid #cfe8db!important;border-radius:30px!important;
+ background:radial-gradient(ellipse at 50% 30%,#e6fff1 0%,transparent 48%),radial-gradient(ellipse at 100% 100%,#e2f3ff 0%,transparent 45%),linear-gradient(145deg,#fbfffc 0%,#f0faf5 55%,#f2f8ff 100%)!important;
+ box-shadow:0 22px 60px rgba(19,91,63,.12)!important;color:#173f32!important
+}
+body.ms-dashboard .gemini-live-topline{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;flex-wrap:wrap!important}
+body.ms-dashboard .gemini-live-brand{display:flex!important;align-items:center!important;gap:11px!important}
+body.ms-dashboard .gemini-live-brand-icon{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;border-radius:14px!important;background:linear-gradient(145deg,#e8fff1,#d8f0f7)!important;color:#07835d!important;font-size:25px!important}
+body.ms-dashboard .gemini-live-indicator{display:inline-flex!important;align-items:center!important;gap:8px!important;padding:8px 13px!important;border:1px solid #d4e9dc!important;border-radius:999px!important;background:#fff!important;color:#567866!important;font-size:12px!important}
+body.ms-dashboard .gemini-live-indicator i{display:inline-block!important;width:8px!important;height:8px!important;border-radius:50%!important;background:#24b477!important;box-shadow:0 0 0 4px #24b47720!important;animation:geminiStatusPulse 1.8s ease-in-out infinite}
+body.ms-dashboard .gemini-live-stage{display:grid!important;grid-template-columns:minmax(190px,260px) minmax(0,1fr)!important;align-items:center!important;gap:30px!important;max-width:920px!important;margin:24px auto 12px!important}
+body.ms-dashboard .gemini-orb-wrap{position:relative!important;display:grid!important;place-items:center!important;width:220px!important;height:220px!important;margin:auto!important;filter:drop-shadow(0 14px 28px #2b9d7130)!important}
+body.ms-dashboard .gemini-orb{position:relative!important;z-index:2!important;display:grid!important;place-items:center!important;width:138px!important;height:138px!important;border:1px solid #b8e8d0!important;border-radius:50%!important;background:radial-gradient(circle at 32% 24%,#fff 0%,#e4fff0 35%,#bcebd7 72%,#a6d9e7 100%)!important;box-shadow:0 0 0 10px #ffffff70,0 12px 42px #247b5730,inset 0 0 28px #fff!important}
+body.ms-dashboard .gemini-orb span{font-size:60px!important;color:#078b68!important;text-shadow:0 4px 20px #62c99a90!important}
+body.ms-dashboard .gemini-orb-ring{position:absolute!important;border:1px solid #80c8a6!important;border-radius:50%!important;animation:geminiOrbit 12s linear infinite!important}
+body.ms-dashboard .gemini-orb-ring.ring-one{inset:5px!important;border-width:2px!important}
+body.ms-dashboard .gemini-orb-ring.ring-two{inset:-8px!important;border-style:dashed!important;animation-direction:reverse!important}
+body.ms-dashboard .gemini-orb-spark{position:absolute!important;color:#d39a2e!important;font-size:22px!important;animation:geminiFloat 3s ease-in-out infinite!important}
+body.ms-dashboard .gemini-live-copy h3{margin:0!important;color:#164b39!important;font-size:clamp(24px,3.2vw,36px)!important;line-height:1.45!important}
+body.ms-dashboard .gemini-live-copy p{line-height:1.8!important}
+body.ms-dashboard .gemini-live-visualizer{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;height:38px!important;margin:12px auto 14px!important}
+body.ms-dashboard .gemini-live-visualizer i{display:block!important;width:5px!important;height:8px!important;border-radius:8px!important;background:linear-gradient(#39bb8b,#14845f)!important;opacity:.45!important}
+body.ms-dashboard .gemini-live-actions{display:flex!important;align-items:center!important;justify-content:center!important;flex-wrap:wrap!important;gap:12px!important;margin:16px 0 10px!important}
+body.ms-dashboard .gemini-live-actions button{
+ -webkit-appearance:none!important;appearance:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+ min-height:50px!important;padding:12px 22px!important;border:1px solid transparent!important;border-radius:16px!important;
+ font-family:'Kanit','Noto Sans Thai',sans-serif!important;font-size:14px!important;font-weight:600!important;line-height:1.4!important;
+ cursor:pointer!important;box-shadow:0 7px 18px rgba(25,83,61,.10)!important;transition:transform .2s ease,box-shadow .2s ease,background .2s ease!important
+}
+body.ms-dashboard .gemini-live-actions .gemini-live-start{border-color:#126348!important;background:linear-gradient(135deg,#126348,#079477)!important;color:#fff!important;box-shadow:0 9px 22px #087f5b35!important}
+body.ms-dashboard .gemini-live-actions .gemini-live-mute{border-color:#cfe2d7!important;background:linear-gradient(145deg,#fff,#f1f8f3)!important;color:#315c46!important}
+body.ms-dashboard .gemini-live-actions .gemini-live-mute[aria-pressed="true"]{border-color:#e9c5be!important;background:#fff1ee!important;color:#a13c31!important}
+body.ms-dashboard .gemini-live-actions .gemini-live-stop{border-color:#efd4d0!important;background:linear-gradient(145deg,#fff,#fff3f0)!important;color:#a13c31!important}
+body.ms-dashboard .gemini-live-actions button:hover:not(:disabled){transform:translateY(-2px)!important;box-shadow:0 11px 22px rgba(25,83,61,.16)!important}
+body.ms-dashboard .gemini-live-actions button:disabled{opacity:.48!important;cursor:not-allowed!important;box-shadow:none!important}
+body.ms-dashboard .gemini-live-status{text-align:center!important;margin:12px 0 4px!important;color:#426b57!important;font-size:13px!important;font-weight:600!important}
+body.ms-dashboard .gemini-live-privacy{text-align:center!important;color:#8a9e93!important;font-size:10px!important}
+body.ms-dashboard .gemini-live-transcript-wrap{max-width:920px!important;margin:18px auto 0!important;padding:15px 17px!important;border:1px solid #dcebe2!important;border-radius:19px!important;background:#ffffffc9!important}
+body.ms-dashboard .gemini-live-transcript{min-height:55px!important;max-height:190px!important}
+body.ms-dashboard .gemini-live-hint{margin-top:15px!important;text-align:center!important;color:#718a7c!important;font-size:11px!important}
+body.ms-dashboard .gemini-live-panel[data-state="listening"] .gemini-orb,body.ms-dashboard .gemini-live-panel[data-state="live"] .gemini-orb{animation:geminiListen 1.9s ease-in-out infinite}
+body.ms-dashboard .gemini-live-panel[data-state="speaking"] .gemini-orb{animation:geminiSpeak .65s ease-in-out infinite alternate}
+body.ms-dashboard .gemini-live-panel[data-state="connecting"] .gemini-orb,body.ms-dashboard .gemini-live-panel[data-state="busy"] .gemini-orb{animation:geminiConnect 1.4s linear infinite}
+@media(max-width:700px){
+ body.ms-dashboard .gemini-live-panel{padding:18px!important;border-radius:22px!important}
+ body.ms-dashboard .gemini-live-topline{align-items:flex-start!important;flex-direction:column!important}
+ body.ms-dashboard .gemini-live-stage{grid-template-columns:1fr!important;gap:10px!important;text-align:center!important;margin:12px auto!important}
+ body.ms-dashboard .gemini-orb-wrap{width:175px!important;height:175px!important}
+ body.ms-dashboard .gemini-orb{width:110px!important;height:110px!important}
+ body.ms-dashboard .gemini-live-actions{display:grid!important;grid-template-columns:1fr 1fr!important}
+ body.ms-dashboard .gemini-live-actions button{width:100%!important;padding:11px 8px!important;font-size:12px!important}
+ body.ms-dashboard .gemini-live-actions .gemini-live-start{grid-column:1/-1!important}
+}
+@media(prefers-reduced-motion:reduce){body.ms-dashboard .gemini-live-panel *{animation:none!important;transition:none!important}}
+</style>
+</head>
 <body class="farm-page ms-dashboard">
 <header class="topbar farm-topbar"><a class="brand" href="/dashboard"><span class="brand-icon">🌱</span><span>MINERAL SENSE AI<small>SOIL NUTRIENT ANALYZER</small></span></a><nav class="primary-nav" aria-label="เมนูหลัก"><a class="nav-link active" href="/dashboard">วิเคราะห์ดิน</a><a class="nav-link" href="/history">ประวัติและรายงาน</a></nav><div class="header-tools"><div class="header-clock"><span class="header-clock-label">วันที่และเวลา</span><time id="live-date-time" aria-live="off">กำลังโหลดเวลา...</time></div><a class="header-account ms-profile-link" href="/account" aria-label="เปิดหน้าบัญชีผู้ใช้"><span class="header-account-icon" id="header-profile-avatar" aria-hidden="true">👤</span><span><small>บัญชีผู้ใช้</small><strong id="header-account-name">กำลังโหลด...</strong></span></a><button class="header-logout" type="button" data-logout>ออกจากระบบ</button></div><details class="mobile-menu"><summary aria-label="เปิดเมนู"><span class="menu-icon">☰</span><span>เมนู</span></summary><nav><a class="nav-link active" href="/dashboard">วิเคราะห์ดิน</a><a class="nav-link" href="/history">ประวัติและรายงาน</a><a class="nav-link" href="/account">บัญชีผู้ใช้</a><button class="nav-logout" data-logout>ออกจากระบบ</button></nav></details></header>
 <div class="ms-layout"><aside class="ms-sidebar" id="ms-sidebar" aria-label="ทางลัดแดชบอร์ด"><strong>เมนูการใช้งาน</strong><nav><a href="#ms-results">▦ ผลตรวจดิน</a><a href="#ms-device">◉ สถานะเครื่อง</a><a href="#ms-summary">🌱 วิเคราะห์และปรับปรุงดิน</a><a href="#soil-gemini-advisor">✦ ผู้ช่วย AI</a><a href="#ms-crops">🌿 พืชที่เหมาะสม</a><a href="#ms-guide">▤ ความรู้เรื่องดิน</a><a href="/history#ms-trends">↗ กราฟย้อนหลัง</a><a href="/history#ms-export">↓ ดาวน์โหลดรายงาน</a><a href="/history">ประวัติทั้งหมด</a><a href="/account">บัญชีผู้ใช้</a></nav></aside><main class="farm-main" id="ms-main">
