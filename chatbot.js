@@ -9,6 +9,103 @@
   const form = document.getElementById("gemini-chat-form");
   const input = document.getElementById("gemini-chat-input");
   const send = document.getElementById("gemini-chat-send");
+  const voiceControls = document.createElement("div");
+  voiceControls.className = "gemini-voice-controls";
+  voiceControls.innerHTML = '<button type="button" class="gemini-voice-button" data-voice-mic aria-pressed="false">🎙️ พูดถาม AI</button><button type="button" class="gemini-voice-button secondary" data-voice-reply aria-pressed="false">🔊 อ่านคำตอบ: ปิด</button><button type="button" class="gemini-voice-button secondary" data-voice-stop>หยุดเสียง</button><span class="gemini-voice-status" data-voice-status role="status" aria-live="polite">กดไมโครโฟนเพื่อพูดถาม AI</span>';
+  form.insertAdjacentElement("afterend", voiceControls);
+  const micButton = voiceControls.querySelector("[data-voice-mic]");
+  const voiceReplyButton = voiceControls.querySelector("[data-voice-reply]");
+  const stopVoiceButton = voiceControls.querySelector("[data-voice-stop]");
+  const voiceStatus = voiceControls.querySelector("[data-voice-status]");
+  const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let listening = false;
+  let voiceReplyEnabled = false;
+
+  function setVoiceStatus(message) {
+    if (voiceStatus) voiceStatus.textContent = message;
+  }
+
+  function speakReply(text) {
+    if (!voiceReplyEnabled || !("speechSynthesis" in window)) return;
+    const spoken = String(text || "").replace(/\*\*/g, "").replace(/[`#*_>]/g, " ").replace(/\s+/g, " ").trim();
+    if (!spoken) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(spoken);
+    utterance.lang = "th-TH";
+    utterance.rate = 0.95;
+    utterance.pitch = 1;
+    utterance.onstart = () => setVoiceStatus("กำลังอ่านคำตอบของ AI...");
+    utterance.onend = () => setVoiceStatus("อ่านคำตอบเสร็จแล้ว · กดไมโครโฟนเพื่อถามต่อ");
+    utterance.onerror = () => setVoiceStatus("อ่านเสียงไม่สำเร็จ เบราว์เซอร์อาจไม่รองรับเสียงภาษาไทย");
+    window.speechSynthesis.speak(utterance);
+  }
+
+  if (!SpeechRecognitionAPI) {
+    micButton.disabled = true;
+    micButton.title = "เบราว์เซอร์นี้ไม่รองรับการแปลงเสียงเป็นข้อความ";
+    setVoiceStatus("การรับเสียงพูดไม่รองรับในเบราว์เซอร์นี้ · แนะนำ Google Chrome");
+  } else {
+    micButton.addEventListener("click", () => {
+      if (listening && recognition) {
+        recognition.stop();
+        return;
+      }
+      try {
+        recognition = new SpeechRecognitionAPI();
+        recognition.lang = "th-TH";
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        recognition.onstart = () => {
+          listening = true;
+          micButton.textContent = "⏹️ หยุดฟัง";
+          micButton.setAttribute("aria-pressed", "true");
+          setVoiceStatus("กำลังฟัง... พูดคำถามภาษาไทยได้เลย");
+        };
+        recognition.onresult = event => {
+          const transcript = event.results?.[0]?.[0]?.transcript?.trim() || "";
+          if (!transcript) {
+            setVoiceStatus("ไม่ได้ยินข้อความ กรุณาลองพูดอีกครั้ง");
+            return;
+          }
+          input.value = transcript;
+          setVoiceStatus("รับข้อความแล้ว กำลังส่งคำถาม...");
+          form.requestSubmit();
+        };
+        recognition.onerror = event => {
+          const messages = {
+            "not-allowed": "ยังไม่ได้รับอนุญาตใช้ไมโครโฟน กรุณาอนุญาตในเบราว์เซอร์",
+            "no-speech": "ไม่ได้ยินเสียงพูด กรุณาลองใหม่",
+            "audio-capture": "ไม่พบไมโครโฟนที่ใช้งานได้",
+            "network": "การรับเสียงขัดข้อง กรุณาตรวจสอบเครือข่าย"
+          };
+          setVoiceStatus(messages[event.error] || "รับเสียงไม่สำเร็จ กรุณาลองใหม่");
+        };
+        recognition.onend = () => {
+          listening = false;
+          micButton.textContent = "🎙️ พูดถาม AI";
+          micButton.setAttribute("aria-pressed", "false");
+        };
+        recognition.start();
+      } catch (_) {
+        setVoiceStatus("เปิดไมโครโฟนไม่สำเร็จ กรุณาลองใหม่");
+      }
+    });
+  }
+
+  voiceReplyButton.addEventListener("click", () => {
+    voiceReplyEnabled = !voiceReplyEnabled;
+    voiceReplyButton.textContent = voiceReplyEnabled ? "🔊 อ่านคำตอบ: เปิด" : "🔊 อ่านคำตอบ: ปิด";
+    voiceReplyButton.setAttribute("aria-pressed", String(voiceReplyEnabled));
+    if (!voiceReplyEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    setVoiceStatus(voiceReplyEnabled ? "เปิดการอ่านคำตอบภาษาไทยแล้ว" : "ปิดการอ่านคำตอบแล้ว");
+  });
+  stopVoiceButton.addEventListener("click", () => {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (listening && recognition) recognition.stop();
+    setVoiceStatus("หยุดเสียงแล้ว");
+  });
   const cropInput = document.getElementById("gemini-crop");
   let history = [];
   let busy = false;
@@ -182,6 +279,14 @@
       log.scrollTop = log.scrollHeight;
     }
   }
+
+  // Enter ส่งข้อความทันที; Shift+Enter ใช้ขึ้นบรรทัดใหม่
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      if (!busy) form.requestSubmit();
+    }
+  });
 
   form.addEventListener("submit", event => {
     event.preventDefault();
