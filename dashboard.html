@@ -54,10 +54,11 @@ body.farm-page.ms-dashboard:not(.history-page) .soil-types-panel{display:block!i
     </div>
   </div>
   <div class="gemini-advisor-status" id="gemini-soil-status" aria-live="polite">กำลังตรวจสอบผลวัดจากเครื่อง...</div>
-  <div class="gemini-quick">
-    <button type="button" data-gemini-q="ช่วยแนะนำวิธีปรับปรุงดินจากผลตรวจล่าสุดของฉัน">🌱 แนะนำวิธีปรับปรุงดิน</button>
-    <button type="button" data-gemini-q="ช่วยแนะนำสูตรปุ๋ยที่เหมาะสมจากผลตรวจดินล่าสุดของฉัน">🧪 ขอสูตรปุ๋ย</button>
-    <button type="button" data-gemini-q="ช่วยอธิบายผลตรวจดินล่าสุดของฉันทีละค่า">📊 อธิบายผลตรวจดิน</button>
+  <div class="gemini-quick" aria-label="คำถามแนะนำ">
+    <button type="button" data-gemini-q="ช่วยแนะนำวิธีปรับปรุงดินจากผลตรวจล่าสุดของฉัน"><span>🌱</span><b>ปรับปรุงดิน</b><small>วางแผนบำรุงดินจากผลตรวจ</small></button>
+    <button type="button" data-gemini-q="ช่วยแนะนำสูตรปุ๋ยที่เหมาะสมจากผลตรวจดินล่าสุดของฉัน"><span>🧪</span><b>สูตรปุ๋ยที่เหมาะสม</b><small>เลือกธาตุอาหารให้ตรงกับดิน</small></button>
+    <button type="button" data-gemini-q="ช่วยอธิบายผลตรวจดินล่าสุดของฉันทีละค่า"><span>📊</span><b>อ่านผลตรวจดิน</b><small>อธิบาย pH และ NPK</small></button>
+    <button type="button" data-gemini-q="ดินของฉันเหมาะกับการปลูกพืชอะไร โดยพิจารณาจากผลตรวจล่าสุด"><span>🌾</span><b>เลือกพืชปลูก</b><small>ค้นหาพืชที่เหมาะกับสภาพดิน</small></button>
   </div>
   <div class="gemini-crop-input">
     <label for="gemini-crop">พืชที่ต้องการปลูก (ไม่บังคับ)</label>
@@ -73,8 +74,11 @@ body.farm-page.ms-dashboard:not(.history-page) .soil-types-panel{display:block!i
 
   <section class="gemini-live-panel" id="gemini-live-panel" data-state="ready" aria-label="สนทนากับ Gemini">
     <div class="gemini-live-topline">
-      <span class="gemini-live-kicker"><i></i> GEMINI VOICE ASSISTANT</span>
-      <span class="gemini-live-indicator" data-live-indicator data-state="ready">พร้อมใช้งาน</span>
+      <div class="gemini-live-brand">
+        <span class="gemini-live-brand-icon" aria-hidden="true">✦</span>
+        <span><b>GEMINI VOICE ASSISTANT</b><small>MINERAL SENSE AI · SOIL ADVISOR</small></span>
+      </div>
+      <span class="gemini-live-indicator" data-live-indicator data-state="ready"><i></i> พร้อมให้บริการ</span>
     </div>
     <div class="gemini-live-stage">
       <div class="gemini-orb-wrap" aria-hidden="true">
@@ -90,10 +94,12 @@ body.farm-page.ms-dashboard:not(.history-page) .soil-types-panel{display:block!i
     </div>
     <div class="gemini-live-visualizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="gemini-live-actions">
-      <button type="button" class="gemini-live-start" id="gemini-live-start"><span>🎙</span> เริ่มคุยกับ Gemini</button>
-      <button type="button" class="gemini-live-stop" id="gemini-live-stop" disabled>จบการสนทนา</button>
+      <button type="button" class="gemini-live-start" id="gemini-live-start"><span>🎙</span> เริ่มสนทนา</button>
+      <button type="button" class="gemini-live-mute" id="gemini-live-mute" aria-pressed="false" disabled><span>🎤</span> ปิดไมโครโฟน</button>
+      <button type="button" class="gemini-live-stop" id="gemini-live-stop" disabled><span>■</span> จบการสนทนา</button>
     </div>
-    <p class="gemini-live-status" id="gemini-live-status" role="status" aria-live="polite">กดเริ่มคุยและอนุญาตให้เว็บไซต์ใช้ไมโครโฟน</p>
+    <p class="gemini-live-status" id="gemini-live-status" role="status" aria-live="polite">เลือกเริ่มสนทนาเพื่อพูดคุยกับ Gemini แบบเรียลไทม์</p>
+    <p class="gemini-live-privacy">เสียงใช้สำหรับการสนทนาใน Session นี้ · ปิดไมโครโฟนหรือจบการสนทนาได้ทุกเมื่อ</p>
     <div class="gemini-live-transcript-wrap">
       <div class="gemini-live-transcript-label"><span>บทสนทนา</span><span>แสดงข้อความประกอบเสียง</span></div>
       <div class="gemini-live-transcript" id="gemini-live-transcript" aria-live="polite"><span>เมื่อเริ่มสนทนา ข้อความจะปรากฏที่นี่</span></div>
