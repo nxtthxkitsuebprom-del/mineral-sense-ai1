@@ -348,6 +348,9 @@ def javascript(): return send_from_directory(FRONTEND, 'app.js')
 @app.get('/chatbot.js')
 def chatbot_javascript(): return send_from_directory(FRONTEND, 'chatbot.js')
 
+@app.get('/gemini_live_voice.js')
+def gemini_live_voice_javascript(): return send_from_directory(FRONTEND, 'gemini_live_voice.js')
+
 
 # ---- AI color-training workspace (authenticated members only) ----
 _AI_TRAIN_STATE = {'running': False, 'done': False, 'error': None, 'report': None}
