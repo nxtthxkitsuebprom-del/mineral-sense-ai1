@@ -5,6 +5,7 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
   const stopButton = document.getElementById("gemini-live-stop");
   const status = document.getElementById("gemini-live-status");
   const indicator = document.querySelector("[data-live-indicator]");
+  const livePanel = document.getElementById("gemini-live-panel");
   const transcript = document.getElementById("gemini-live-transcript");
   const cropInput = document.getElementById("gemini-crop");
   if (!startButton || !stopButton || !status || !transcript) return;
@@ -26,6 +27,7 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
     status.textContent = message;
     indicator.textContent = state === "live" ? "กำลังสนทนา" : state === "busy" ? "กำลังเชื่อมต่อ" : state === "error" ? "มีปัญหา" : "พร้อม";
     indicator.dataset.state = state;
+    if (livePanel) livePanel.dataset.state = state;
   };
 
   function addTranscript(text, role) {
