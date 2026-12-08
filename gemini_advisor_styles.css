@@ -474,3 +474,8 @@
 @media(prefers-reduced-motion:reduce){
  .gemini-advisor *, .gemini-live-panel *{animation:none!important;scroll-behavior:auto!important;transition:none!important}
 }
+
+/* Accurate microphone mute state and audio-reactive orb scale */
+.gemini-orb{transform:scale(var(--orb-scale,1));transition:transform .09s linear}
+.gemini-live-panel[data-state="muted"] .gemini-live-indicator{background:#fff4ed;border-color:#f1d8c9;color:#9b5732}
+.gemini-live-panel[data-state="muted"] .gemini-live-indicator i{background:#d88b54;animation:none;box-shadow:none}
