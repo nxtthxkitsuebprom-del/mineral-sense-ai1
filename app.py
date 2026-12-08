@@ -746,24 +746,30 @@ def gemini_live_token():
     now = datetime.now(timezone.utc)
     expires_at = now + timedelta(minutes=15)
     new_session_expires_at = now + timedelta(minutes=2)
+    # REST CreateAuthTokenRequest requires the AuthToken resource inside
+    # the "authToken" wrapper. Live setup is supplied as
+    # "bidiGenerateContentSetup" (not the SDK-only liveConnectConstraints).
     token_request = {
-        'uses': 1,
-        'expireTime': expires_at.isoformat(),
-        'newSessionExpireTime': new_session_expires_at.isoformat(),
-        'liveConnectConstraints': {
-            'model': model,
-            'config': {
-                'responseModalities': ['AUDIO'],
+        'authToken': {
+            'uses': 1,
+            'expireTime': expires_at.isoformat(),
+            'newSessionExpireTime': new_session_expires_at.isoformat(),
+            'bidiGenerateContentSetup': {
+                'model': model if model.startswith('models/') else 'models/' + model,
+                'generationConfig': {
+                    'responseModalities': ['AUDIO'],
+                    'speechConfig': {
+                        'voiceConfig': {
+                            'prebuiltVoiceConfig': {'voiceName': 'Kore'}
+                        }
+                    }
+                },
                 'systemInstruction': {
                     'parts': [{'text': live_system_instruction}]
                 },
                 'inputAudioTranscription': {},
                 'outputAudioTranscription': {},
-                'speechConfig': {
-                    'voiceConfig': {
-                        'prebuiltVoiceConfig': {'voiceName': 'Kore'}
-                    }
-                }
+                'sessionResumption': {}
             }
         }
     }
