@@ -482,3 +482,98 @@
 
 /* Explicit button reset for browsers applying native button appearance */
 body.ms-dashboard .gemini-live-actions button{-webkit-appearance:none!important;appearance:none!important;box-sizing:border-box!important;text-decoration:none!important;text-shadow:none!important}
+
+/* Voice transcript: bounded, scrollable chat history with correctly aligned turns */
+body.ms-dashboard .gemini-live-transcript-wrap{
+  display:flex!important;
+  flex-direction:column!important;
+  min-width:0!important;
+}
+body.ms-dashboard .gemini-live-transcript{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:10px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:112px!important;
+  max-height:320px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  scrollbar-gutter:stable!important;
+  padding:12px!important;
+  border:1px solid #e4eee8!important;
+  border-radius:15px!important;
+  background:linear-gradient(180deg,#fbfefc 0%,#f4faf6 100%)!important;
+  scroll-behavior:smooth!important;
+}
+body.ms-dashboard .gemini-live-transcript>span{
+  align-self:center!important;
+  max-width:100%!important;
+  padding:12px 16px!important;
+  border:1px dashed #cfe3d7!important;
+  border-radius:13px!important;
+  color:#71877a!important;
+  text-align:center!important;
+  line-height:1.7!important;
+}
+body.ms-dashboard .gemini-live-transcript .gemini-live-line{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:fit-content!important;
+  max-width:min(82%,720px)!important;
+  margin:0!important;
+  padding:11px 14px!important;
+  border:1px solid #e1ebe5!important;
+  border-radius:16px!important;
+  background:#fff!important;
+  color:#244b3b!important;
+  font-size:14px!important;
+  line-height:1.75!important;
+  text-align:left!important;
+  white-space:pre-wrap!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  box-shadow:0 3px 10px rgba(24,75,53,.045)!important;
+}
+body.ms-dashboard .gemini-live-transcript .gemini-live-line.user{
+  align-self:flex-end!important;
+  border-color:#bfe4d0!important;
+  border-bottom-right-radius:5px!important;
+  background:linear-gradient(135deg,#e5f7ec,#d9f1e6)!important;
+  color:#174d39!important;
+}
+body.ms-dashboard .gemini-live-transcript .gemini-live-line.assistant{
+  align-self:flex-start!important;
+  border-color:#dfeae4!important;
+  border-bottom-left-radius:5px!important;
+  background:#fff!important;
+  color:#234b3b!important;
+}
+body.ms-dashboard .gemini-live-transcript .gemini-live-line b{
+  display:block!important;
+  margin:0 0 4px!important;
+  color:#147451!important;
+  font-size:11px!important;
+  font-weight:700!important;
+}
+body.ms-dashboard .gemini-live-transcript .gemini-live-line span{
+  display:block!important;
+  min-width:0!important;
+  white-space:pre-wrap!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+body.ms-dashboard .gemini-live-transcript::-webkit-scrollbar{width:8px!important}
+body.ms-dashboard .gemini-live-transcript::-webkit-scrollbar-track{border-radius:99px!important;background:#edf4ef!important}
+body.ms-dashboard .gemini-live-transcript::-webkit-scrollbar-thumb{border:2px solid #edf4ef!important;border-radius:99px!important;background:#a9cdb8!important}
+body.ms-dashboard .gemini-live-transcript{scrollbar-color:#a9cdb8 #edf4ef!important;scrollbar-width:thin!important}
+@media(max-width:700px){
+  body.ms-dashboard .gemini-live-transcript{max-height:260px!important;min-height:100px!important;padding:9px!important}
+  body.ms-dashboard .gemini-live-transcript .gemini-live-line{max-width:94%!important;padding:10px 12px!important;font-size:13px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.ms-dashboard .gemini-live-transcript{scroll-behavior:auto!important}
+}
+
