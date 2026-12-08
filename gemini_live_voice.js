@@ -32,6 +32,7 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
     live: "กำลังฟังคุณ",
     speaking: "Gemini กำลังตอบ",
     interrupted: "คุณพูดแทรกได้",
+    muted: "ปิดไมโครโฟน",
     error: "การเชื่อมต่อมีปัญหา"
   };
   const setStatus = (message, state = "ready") => {
@@ -189,7 +190,11 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
           if (content.turnComplete) {
             userTurn = null;
             assistantTurn = null;
-            setStatus("กำลังฟังคุณอยู่ พูดถามต่อได้เลย", "listening");
+            if (activeSources.size === 0) {
+              setStatus("กำลังฟังคุณอยู่ พูดถามต่อได้เลย", "listening");
+            } else {
+              setStatus("Gemini กำลังตอบกลับด้วยเสียง", "speaking");
+            }
           }
         },
         onerror: (error) => {
@@ -227,7 +232,10 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
       let energy = 0;
       for (let i = 0; i < samples.length; i += 1) energy += samples[i] * samples[i];
       const level = Math.min(1, Math.sqrt(energy / Math.max(1, samples.length)) * 5);
-      if (livePanel) livePanel.style.setProperty("--voice-level", level.toFixed(3));
+      if (livePanel) {
+        livePanel.style.setProperty("--voice-level", level.toFixed(3));
+        livePanel.style.setProperty("--orb-scale", (1 + level * 0.08).toFixed(3));
+      }
       const pcm16 = resampleTo16k(samples, inputContext.sampleRate);
       liveSession.sendRealtimeInput({
         audio: {
@@ -284,7 +292,10 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
       muteButton.setAttribute("aria-pressed", "false");
       muteButton.innerHTML = "<span>🎤</span> ปิดไมโครโฟน";
     }
-    if (livePanel) livePanel.style.setProperty("--voice-level", ".18");
+    if (livePanel) {
+      livePanel.style.setProperty("--voice-level", ".18");
+      livePanel.style.setProperty("--orb-scale", "1");
+    }
     setStatus("การสนทนาสิ้นสุดแล้ว กดเริ่มเพื่อสนทนาใหม่", "ready");
   }
 
@@ -322,7 +333,7 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
         : "<span>🎤</span> ปิดไมโครโฟน";
       setStatus(
         shouldMute ? "ปิดไมโครโฟนแล้ว · Gemini จะยังคงเชื่อมต่ออยู่" : "เปิดไมโครโฟนแล้ว · พูดต่อได้เลย",
-        shouldMute ? "ready" : "listening"
+        shouldMute ? "muted" : "listening"
       );
     });
   }
