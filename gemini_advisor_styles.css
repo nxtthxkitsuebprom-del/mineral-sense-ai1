@@ -252,3 +252,67 @@
   .gemini-voice-controls .gemini-voice-button {width:100%;min-height:44px;padding:8px}
   .gemini-voice-status {grid-column:1/-1}
 }
+
+
+/* Gemini Live API — full-duplex voice conversation */
+.gemini-live-panel {
+  margin:18px 0 8px;
+  padding:18px;
+  border:1px solid #b9d9c4;
+  border-radius:18px;
+  background:linear-gradient(135deg,#f2fbf5,#e8f5ec);
+}
+.gemini-live-heading {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+}
+.gemini-live-heading strong {color:#185c3f;font-size:16px}
+.gemini-live-heading p {margin:4px 0 0;color:#557363;font-size:13px;line-height:1.6}
+.gemini-live-indicator {
+  flex:none;
+  padding:5px 11px;
+  border-radius:20px;
+  background:#e0eadf;
+  color:#45604a;
+  font-size:12px;
+  font-weight:600;
+}
+.gemini-live-indicator[data-state="live"] {background:#d6f2df;color:#12633b}
+.gemini-live-indicator[data-state="busy"] {background:#fff0cc;color:#82580b}
+.gemini-live-indicator[data-state="error"] {background:#ffe0dc;color:#a22b20}
+.gemini-live-actions {display:flex;flex-wrap:wrap;gap:10px;margin:15px 0 9px}
+.gemini-live-actions button {
+  min-height:44px;
+  padding:10px 17px;
+  border:0;
+  border-radius:24px;
+  font:600 14px 'Kanit',sans-serif;
+  cursor:pointer;
+}
+.gemini-live-start {background:#087f5b;color:white!important}
+.gemini-live-stop {background:#fff;border:1px solid #c8d8ce!important;color:#315c46!important}
+.gemini-live-actions button:disabled {opacity:.5;cursor:not-allowed}
+.gemini-live-status {margin:8px 0;color:#466657;font-size:13px;line-height:1.6}
+.gemini-live-transcript {
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  max-height:190px;
+  overflow:auto;
+  padding:10px 12px;
+  border:1px solid #dceade;
+  border-radius:12px;
+  background:#ffffffc9;
+}
+.gemini-live-transcript>span {color:#839188;font-size:12px}
+.gemini-live-line {margin:0;color:#365443;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.gemini-live-line b {color:#185c3f}
+@media(max-width:600px) {
+  .gemini-live-panel {padding:13px}
+  .gemini-live-heading {display:block}
+  .gemini-live-indicator {display:inline-block;margin-top:8px}
+  .gemini-live-actions {display:grid;grid-template-columns:1fr}
+  .gemini-live-actions button {width:100%}
+}
