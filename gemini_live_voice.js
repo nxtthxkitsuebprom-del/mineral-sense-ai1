@@ -128,6 +128,9 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
     source.onended = () => {
       activeSources.delete(source);
       try { source.disconnect(); } catch (_) {}
+      if (activeSources.size === 0 && liveSession) {
+        setStatus("กำลังฟังคุณอยู่ พูดถามต่อได้เลย", "listening");
+      }
     };
   }
 
