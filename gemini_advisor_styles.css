@@ -479,3 +479,6 @@
 .gemini-orb{transform:scale(var(--orb-scale,1));transition:transform .09s linear}
 .gemini-live-panel[data-state="muted"] .gemini-live-indicator{background:#fff4ed;border-color:#f1d8c9;color:#9b5732}
 .gemini-live-panel[data-state="muted"] .gemini-live-indicator i{background:#d88b54;animation:none;box-shadow:none}
+
+/* Explicit button reset for browsers applying native button appearance */
+body.ms-dashboard .gemini-live-actions button{-webkit-appearance:none!important;appearance:none!important;box-sizing:border-box!important;text-decoration:none!important;text-shadow:none!important}
