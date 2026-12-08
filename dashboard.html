@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MINERAL SENSE AI | Soil Nutrient Analyzer</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/gemini_advisor_styles.css?v=20261208-voice-ui-2">
+<title>MINERAL SENSE AI | Soil Nutrient Analyzer</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/gemini_advisor_styles.css?v=20261208-transcript-fix-3">
 <style>
 .ms-dashboard .ms-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;max-width:1600px;margin:auto;padding:20px 24px}.ms-dashboard .farm-main{width:100%;max-width:none;min-width:0;margin:0;padding:0 0 90px}.ms-sidebar{align-self:start;position:sticky;top:100px;background:#fff;border:1px solid #d7e5dd;border-radius:16px;padding:16px;max-height:calc(100vh - 120px);overflow:auto}.ms-sidebar strong{font-size:11px;letter-spacing:.12em;color:#087f5b}.ms-sidebar nav{display:grid;gap:5px;margin-top:12px}.ms-sidebar a{display:block;padding:10px;border-radius:9px;color:#234d40;text-decoration:none;font-size:14px}.ms-sidebar a:hover,.ms-sidebar a:focus-visible{background:#e4f3eb}.ms-dashboard [id]{scroll-margin-top:110px}.ms-carousel{margin:18px 0;padding:20px 24px;background:linear-gradient(120deg,#153e34,#087f5b);color:white;border-radius:16px}.ms-carousel .ms-slide{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:145px}.ms-carousel .ms-slide[hidden],#ms-radial[hidden]{display:none!important}.ms-slide h2,.ms-slide p,.ms-slide small{color:white!important;margin:6px 0}.ms-slide a{display:inline-block;margin-top:8px;color:white!important;text-decoration:underline}.ms-slide>span{font-size:clamp(40px,7vw,85px)}.ms-carousel-controls{display:flex;align-items:center;justify-content:center;gap:14px}.ms-carousel-controls button{cursor:pointer;border:1px solid #ffffff90;background:transparent;color:white;border-radius:50%;width:38px;height:38px;font-size:23px}.ms-dots{display:flex;gap:8px}.ms-dots button{width:24px;height:24px;border:0;position:relative}.ms-dots button:after{content:'';position:absolute;inset:7px;border-radius:50%;background:#ffffff70}.ms-dots button[aria-current=true]:after{background:white}.ms-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ms-accordion{display:grid;gap:10px}.ms-accordion details{background:#f6faf7;border:1px solid #d7e5dd;border-radius:12px}.ms-accordion summary{padding:14px;cursor:pointer;font-weight:600;color:#145440}.ms-accordion details>div{padding:0 16px 16px}.ms-fab{position:fixed;bottom:24px;right:24px;z-index:90}.ms-fab button,.ms-fab a{display:grid;place-content:center;text-align:center;border:1px solid #b8dfce;background:#087f5b;color:white!important;border-radius:50%;width:60px;height:60px;text-decoration:none;box-shadow:0 5px 18px #123f3533;cursor:pointer}.ms-fab button{font-size:32px}.ms-fab a{position:absolute;bottom:0;right:0;transform:translate(var(--x),var(--y));font-size:20px;line-height:1.2}.ms-fab small{font-size:11px;color:white!important}.ms-fab button[aria-expanded=true]{background:#123f35}.ms-dashboard :is(.ms-sidebar,.ms-carousel,.ms-accordion,.ms-fab) :focus-visible{outline:3px solid #d59b35;outline-offset:3px}@media(max-width:900px){.ms-dashboard .ms-layout{display:block;padding:12px}.ms-sidebar{position:static;max-height:none;margin-bottom:12px;padding:10px}.ms-sidebar nav{display:flex;overflow-x:auto;white-space:nowrap;margin-top:5px}.ms-sidebar a{flex:none}.ms-carousel{padding:16px}.ms-fab{bottom:18px;right:18px}} 
 body.farm-page.ms-dashboard:not(.history-page) .soil-types-panel{display:block!important}
@@ -65,6 +65,40 @@ body.ms-dashboard .gemini-live-panel[data-state="connecting"] .gemini-orb,body.m
  body.ms-dashboard .gemini-live-actions .gemini-live-start{grid-column:1/-1!important}
 }
 @media(prefers-reduced-motion:reduce){body.ms-dashboard .gemini-live-panel *{animation:none!important;transition:none!important}}
+
+/* Transcript overflow fix: constrain the log itself, not the surrounding assistant panel. */
+body.ms-dashboard .gemini-advisor .gemini-live-transcript-wrap{
+  display:flex!important;flex-direction:column!important;min-width:0!important;
+  width:100%!important;max-width:920px!important;overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+body.ms-dashboard .gemini-advisor #gemini-live-transcript{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  flex:0 1 auto!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;
+  height:min(360px,42vh)!important;min-height:190px!important;max-height:360px!important;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;
+  scrollbar-gutter:stable!important;contain:layout paint!important;
+  padding:14px!important;gap:12px!important;scroll-behavior:smooth!important;
+}
+body.ms-dashboard .gemini-advisor #gemini-live-transcript .gemini-live-line{
+  display:block!important;flex:0 0 auto!important;box-sizing:border-box!important;
+  width:fit-content!important;min-width:0!important;max-width:min(82%,720px)!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important;
+}
+body.ms-dashboard .gemini-advisor #gemini-live-transcript .gemini-live-line span{
+  display:block!important;min-width:0!important;max-width:100%!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important;
+}
+@media(max-width:700px){
+  body.ms-dashboard .gemini-advisor #gemini-live-transcript{
+    height:min(300px,42vh)!important;min-height:170px!important;max-height:300px!important;
+    padding:10px!important;
+  }
+  body.ms-dashboard .gemini-advisor #gemini-live-transcript .gemini-live-line{max-width:94%!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.ms-dashboard .gemini-advisor #gemini-live-transcript{scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body class="farm-page ms-dashboard">
