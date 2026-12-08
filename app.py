@@ -746,34 +746,31 @@ def gemini_live_token():
     now = datetime.now(timezone.utc)
     expires_at = now + timedelta(minutes=15)
     new_session_expires_at = now + timedelta(minutes=2)
-    # REST CreateAuthTokenRequest requires the AuthToken resource inside
-    # the "authToken" wrapper. Live setup is supplied as
-    # "bidiGenerateContentSetup" (not the SDK-only liveConnectConstraints).
+    # Gemini ephemeral AuthToken fields are the top-level request body.
+    # This endpoint/flow uses v1alpha and bidiGenerateContentSetup.
     token_request = {
-        'authToken': {
-            'uses': 1,
-            'expireTime': expires_at.isoformat(),
-            'newSessionExpireTime': new_session_expires_at.isoformat(),
-            'bidiGenerateContentSetup': {
-                'model': model if model.startswith('models/') else 'models/' + model,
-                'generationConfig': {
-                    'responseModalities': ['AUDIO'],
-                    'speechConfig': {
-                        'voiceConfig': {
-                            'prebuiltVoiceConfig': {'voiceName': 'Kore'}
-                        }
+        'uses': 1,
+        'expireTime': expires_at.isoformat(),
+        'newSessionExpireTime': new_session_expires_at.isoformat(),
+        'bidiGenerateContentSetup': {
+            'model': model if model.startswith('models/') else 'models/' + model,
+            'generationConfig': {
+                'responseModalities': ['AUDIO'],
+                'speechConfig': {
+                    'voiceConfig': {
+                        'prebuiltVoiceConfig': {'voiceName': 'Kore'}
                     }
-                },
-                'systemInstruction': {
-                    'parts': [{'text': live_system_instruction}]
-                },
-                'inputAudioTranscription': {},
-                'outputAudioTranscription': {},
-                'sessionResumption': {}
-            }
+                }
+            },
+            'systemInstruction': {
+                'parts': [{'text': live_system_instruction}]
+            },
+            'inputAudioTranscription': {},
+            'outputAudioTranscription': {},
+            'sessionResumption': {}
         }
     }
-    token_url = 'https://generativelanguage.googleapis.com/v1beta/auth_tokens?key=' + urllib.parse.quote(api_key, safe='')
+    token_url = 'https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key=' + urllib.parse.quote(api_key, safe='')
     token_req = urllib.request.Request(
         token_url,
         data=json.dumps(token_request, ensure_ascii=False).encode('utf-8'),
