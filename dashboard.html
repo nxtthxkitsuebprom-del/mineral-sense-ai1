@@ -70,6 +70,19 @@ body.farm-page.ms-dashboard:not(.history-page) .soil-types-panel{display:block!i
     <textarea id="gemini-chat-input" maxlength="1500" rows="2" placeholder="พิมพ์คำถามเกี่ยวกับดินหรือสูตรปุ๋ย..." aria-label="คำถามถึง Gemini"></textarea>
     <button class="btn" id="gemini-chat-send" type="submit">ส่งคำถาม</button>
   </form>
+
+  <div class="gemini-live-panel" id="gemini-live-panel">
+    <div class="gemini-live-heading">
+      <div><strong>สนทนาด้วยเสียงแบบเรียลไทม์</strong><p>พูดคุยกับ Gemini ได้ต่อเนื่อง AI ตอบกลับเป็นเสียง และสามารถพูดแทรกได้</p></div>
+      <span class="gemini-live-indicator" data-live-indicator>พร้อม</span>
+    </div>
+    <div class="gemini-live-actions">
+      <button type="button" class="gemini-live-start" id="gemini-live-start">🎙️ เริ่มสนทนาด้วยเสียง</button>
+      <button type="button" class="gemini-live-stop" id="gemini-live-stop" disabled>หยุดสนทนา</button>
+    </div>
+    <p class="gemini-live-status" id="gemini-live-status" role="status" aria-live="polite">กดเริ่มสนทนาและอนุญาตให้เว็บไซต์ใช้ไมโครโฟน</p>
+    <div class="gemini-live-transcript" id="gemini-live-transcript" aria-live="polite"><span>ข้อความจากการสนทนาด้วยเสียงจะแสดงที่นี่</span></div>
+  </div>
   <small class="gemini-disclaimer">หมายเหตุ: ค่า NPK จากการอ่านสีเป็นค่าประมาณ ควรสอบเทียบกับชุดทดสอบจริงก่อนกำหนดอัตราปุ๋ย</small>
 </section>
 
@@ -121,6 +134,7 @@ body.farm-page.ms-dashboard:not(.history-page) .soil-types-panel{display:block!i
 <script src="/app.js"></script>
  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="/chatbot.js" defer></script>
+<script type="module" src="/gemini_live_voice.js"></script>
 <script>
 (()=>{const slides=[...document.querySelectorAll('[data-ms-slide]')],dots=[...document.querySelectorAll('[data-ms-dot]')];let index=0;function show(i){index=(i+slides.length)%slides.length;slides.forEach((s,n)=>s.hidden=n!==index);dots.forEach((d,n)=>{if(n===index)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')});document.getElementById('ms-slide-status').textContent=(index+1)+' / '+slides.length;}document.querySelector('[data-ms-prev]').addEventListener('click',()=>show(index-1));document.querySelector('[data-ms-next]').addEventListener('click',()=>show(index+1));dots.forEach((d,n)=>d.addEventListener('click',()=>show(n)));const toggle=document.getElementById('ms-fab-toggle'),radial=document.getElementById('ms-radial');function open(v){radial.hidden=!v;toggle.setAttribute('aria-expanded',String(v));toggle.setAttribute('aria-label',v?'ปิดเมนูลัด':'เปิดเมนูลัด');toggle.textContent=v?'×':'+';}toggle.addEventListener('click',()=>open(radial.hidden));radial.addEventListener('click',e=>{if(e.target.closest('a'))open(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!radial.hidden){open(false);toggle.focus()}});document.addEventListener('click',e=>{if(!e.target.closest('.ms-fab'))open(false)});
 const carousel=document.querySelector('.ms-carousel'), play=document.querySelector('[data-ms-play]');
