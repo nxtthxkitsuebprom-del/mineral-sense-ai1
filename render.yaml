@@ -23,6 +23,8 @@ services:
         sync: false
       - key: GEMINI_MODEL
         value: gemini-3.8-flash
+      - key: GEMINI_LIVE_MODEL
+        value: gemini-3.1-flash-live-preview
       - key: COOKIE_SECURE
         value: "true"
       - key: FLASK_SECRET_KEY
