@@ -4,7 +4,7 @@ import urllib.request, urllib.error, urllib.parse
 from dotenv import load_dotenv
 
 load_dotenv()
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from functools import wraps
 from contextlib import contextmanager
 
@@ -743,9 +743,9 @@ def gemini_live_token():
     )
 
     model = os.getenv('GEMINI_LIVE_MODEL', 'gemini-3.1-flash-live-preview').strip()
-    now = datetime.now().astimezone()
-    expires_at = now + __import__('datetime').timedelta(minutes=15)
-    new_session_expires_at = now + __import__('datetime').timedelta(minutes=2)
+    now = datetime.now(timezone.utc)
+    expires_at = now + timedelta(minutes=15)
+    new_session_expires_at = now + timedelta(minutes=2)
     token_request = {
         'uses': 1,
         'expireTime': expires_at.isoformat(),
