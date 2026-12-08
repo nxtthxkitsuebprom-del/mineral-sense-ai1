@@ -3,6 +3,7 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
 (() => {
   const startButton = document.getElementById("gemini-live-start");
   const stopButton = document.getElementById("gemini-live-stop");
+  const muteButton = document.getElementById("gemini-live-mute");
   const status = document.getElementById("gemini-live-status");
   const indicator = document.querySelector("[data-live-indicator]");
   const livePanel = document.getElementById("gemini-live-panel");
@@ -23,10 +24,24 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
   let userTurn = null;
   let assistantTurn = null;
 
+  const STATE_LABELS = {
+    ready: "พร้อมให้บริการ",
+    connecting: "กำลังเชื่อมต่อ",
+    busy: "กำลังเชื่อมต่อ",
+    listening: "กำลังฟังคุณ",
+    live: "กำลังฟังคุณ",
+    speaking: "Gemini กำลังตอบ",
+    interrupted: "คุณพูดแทรกได้",
+    muted: "ปิดไมโครโฟน",
+    error: "การเชื่อมต่อมีปัญหา"
+  };
   const setStatus = (message, state = "ready") => {
     status.textContent = message;
-    indicator.textContent = state === "live" ? "กำลังสนทนา" : state === "busy" ? "กำลังเชื่อมต่อ" : state === "error" ? "มีปัญหา" : "พร้อม";
-    indicator.dataset.state = state;
+    const label = STATE_LABELS[state] || STATE_LABELS.ready;
+    if (indicator) {
+      indicator.innerHTML = "<i aria-hidden='true'></i> " + label;
+      indicator.dataset.state = state;
+    }
     if (livePanel) livePanel.dataset.state = state;
   };
 
@@ -113,6 +128,9 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
     source.onended = () => {
       activeSources.delete(source);
       try { source.disconnect(); } catch (_) {}
+      if (activeSources.size === 0 && liveSession) {
+        setStatus("กำลังฟังคุณอยู่ พูดถามต่อได้เลย", "listening");
+      }
     };
   }
 
@@ -137,14 +155,14 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
       model: data.model || "gemini-3.1-flash-live-preview",
       config: { responseModalities: ["AUDIO"] },
       callbacks: {
-        onopen: () => setStatus("เชื่อมต่อ Gemini แล้ว กำลังเริ่มรับเสียง", "live"),
+        onopen: () => setStatus("เชื่อมต่อ Gemini แล้ว กำลังรอรับเสียงจากคุณ", "listening"),
         onmessage: (message) => {
           const content = message.serverContent;
           if (!content) return;
 
           if (content.interrupted) {
             stopPlayback();
-            setStatus("Gemini หยุดตอบเพื่อฟังคุณแล้ว", "live");
+            setStatus("Gemini หยุดเสียงตอบกลับแล้ว กำลังฟังคุณพูดต่อ", "interrupted");
           }
 
           if (content.inputTranscription && content.inputTranscription.text) {
@@ -152,6 +170,7 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
             if (!userTurn) userTurn = addTranscript("", "user");
             userTurn.textContent += text;
             transcript.scrollTop = transcript.scrollHeight;
+            setStatus("กำลังรับฟังคำถามของคุณ", "listening");
           }
 
           if (content.outputTranscription && content.outputTranscription.text) {
@@ -159,18 +178,26 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
             if (!assistantTurn) assistantTurn = addTranscript("", "assistant");
             assistantTurn.textContent += text;
             transcript.scrollTop = transcript.scrollHeight;
+            setStatus("Gemini กำลังตอบกลับด้วยเสียง", "speaking");
           }
 
           if (content.modelTurn && Array.isArray(content.modelTurn.parts)) {
             for (const part of content.modelTurn.parts) {
-              if (part.inlineData && part.inlineData.data) playPcm(part.inlineData.data);
+              if (part.inlineData && part.inlineData.data) {
+                setStatus("Gemini กำลังตอบกลับด้วยเสียง · พูดแทรกได้ตลอดเวลา", "speaking");
+                playPcm(part.inlineData.data);
+              }
             }
           }
 
           if (content.turnComplete) {
             userTurn = null;
             assistantTurn = null;
-            setStatus("กำลังสนทนาอยู่ พูดถามต่อได้เลย", "live");
+            if (activeSources.size === 0) {
+              setStatus("กำลังฟังคุณอยู่ พูดถามต่อได้เลย", "listening");
+            } else {
+              setStatus("Gemini กำลังตอบกลับด้วยเสียง", "speaking");
+            }
           }
         },
         onerror: (error) => {
@@ -205,6 +232,13 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
     processor.onaudioprocess = (event) => {
       if (!liveSession) return;
       const samples = event.inputBuffer.getChannelData(0);
+      let energy = 0;
+      for (let i = 0; i < samples.length; i += 1) energy += samples[i] * samples[i];
+      const level = Math.min(1, Math.sqrt(energy / Math.max(1, samples.length)) * 5);
+      if (livePanel) {
+        livePanel.style.setProperty("--voice-level", level.toFixed(3));
+        livePanel.style.setProperty("--orb-scale", (1 + level * 0.08).toFixed(3));
+      }
       const pcm16 = resampleTo16k(samples, inputContext.sampleRate);
       liveSession.sendRealtimeInput({
         audio: {
@@ -256,6 +290,15 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
     connecting = false;
     startButton.disabled = false;
     stopButton.disabled = true;
+    if (muteButton) {
+      muteButton.disabled = true;
+      muteButton.setAttribute("aria-pressed", "false");
+      muteButton.innerHTML = "<span>🎤</span> ปิดไมโครโฟน";
+    }
+    if (livePanel) {
+      livePanel.style.setProperty("--voice-level", ".18");
+      livePanel.style.setProperty("--orb-scale", "1");
+    }
     setStatus("การสนทนาสิ้นสุดแล้ว กดเริ่มเพื่อสนทนาใหม่", "ready");
   }
 
@@ -272,13 +315,31 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
       await openSession();
       await startMicrophone();
       connecting = false;
-      setStatus("เชื่อมต่อแล้ว พูดภาษาไทยได้เลย Gemini จะตอบกลับด้วยเสียง", "live");
+      if (muteButton) muteButton.disabled = false;
+      setStatus("เชื่อมต่อแล้ว กำลังฟังคุณอยู่ พูดภาษาไทยได้เลย", "listening");
     } catch (error) {
       console.error("Unable to start Gemini Live", error);
       await stopConversation();
       setStatus(error.message || "เริ่มสนทนาด้วยเสียงไม่สำเร็จ", "error");
     }
   });
+
+  if (muteButton) {
+    muteButton.addEventListener("click", () => {
+      if (!microphoneStream) return;
+      const tracks = microphoneStream.getAudioTracks();
+      const shouldMute = tracks.some(track => track.enabled);
+      tracks.forEach(track => { track.enabled = !shouldMute; });
+      muteButton.setAttribute("aria-pressed", String(shouldMute));
+      muteButton.innerHTML = shouldMute
+        ? "<span>🔇</span> เปิดไมโครโฟน"
+        : "<span>🎤</span> ปิดไมโครโฟน";
+      setStatus(
+        shouldMute ? "ปิดไมโครโฟนแล้ว · Gemini จะยังคงเชื่อมต่ออยู่" : "เปิดไมโครโฟนแล้ว · พูดต่อได้เลย",
+        shouldMute ? "muted" : "listening"
+      );
+    });
+  }
 
   stopButton.addEventListener("click", stopConversation);
   window.addEventListener("pagehide", () => {
