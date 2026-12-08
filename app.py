@@ -1019,7 +1019,7 @@ def _send_reset_email(config, email, token):
 def forgot_password():
     config = _reset_mail_config()
     if not config:
-        return jsonify(error='ระบบส่งอีเมลยังไม่ได้เปิดใช้งาน กรุณาติดต่อผู้ดูแลระบบ'), 503
+        return jsonify(error='ระบบส่งอีเมลรีเซ็ตรหัสผ่านยังไม่ได้ตั้งค่า ผู้ดูแลระบบต้องกำหนด RESEND_API_KEY, RESET_EMAIL_FROM และ PUBLIC_BASE_URL ใน Render Environment ก่อน'), 503
     p = request.get_json(silent=True) or {}
     if not isinstance(p, dict):
         return jsonify(error='ข้อมูลไม่ถูกต้อง'), 400
