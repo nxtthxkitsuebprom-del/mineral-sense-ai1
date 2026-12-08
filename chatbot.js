@@ -21,14 +21,45 @@
   let recognition = null;
   let listening = false;
   let voiceReplyEnabled = false;
+  let voiceSilenceTimer = null;
+  let voiceTranscript = "";
+  let voiceSubmitted = false;
 
   function setVoiceStatus(message) {
     if (voiceStatus) voiceStatus.textContent = message;
   }
 
+  function clearVoiceSilenceTimer() {
+    if (voiceSilenceTimer) {
+      clearTimeout(voiceSilenceTimer);
+      voiceSilenceTimer = null;
+    }
+  }
+
+  function submitVoiceQuestionAfterSilence() {
+    clearVoiceSilenceTimer();
+    if (voiceSubmitted || !voiceTranscript.trim()) return;
+    voiceSubmitted = true;
+    input.value = voiceTranscript.trim();
+    if (recognition && listening) {
+      try { recognition.stop(); } catch (_) {}
+    }
+    listening = false;
+    micButton.textContent = "🎙️ พูดถาม AI";
+    micButton.setAttribute("aria-pressed", "false");
+    setVoiceStatus("หยุดพูดครบ 5 วินาทีแล้ว กำลังส่งคำถามให้ AI...");
+    form.requestSubmit();
+  }
+
+  function restartVoiceSilenceTimer() {
+    clearVoiceSilenceTimer();
+    voiceSilenceTimer = setTimeout(submitVoiceQuestionAfterSilence, 5000);
+    setVoiceStatus("รับข้อความแล้ว · ระบบจะส่งให้อัตโนมัติเมื่อหยุดพูดครบ 5 วินาที");
+  }
+
   function speakReply(text) {
     if (!voiceReplyEnabled || !("speechSynthesis" in window)) return;
-    const spoken = String(text || "").replace(/\*\*/g, "").replace(/[`#*_>]/g, " ").replace(/\s+/g, " ").trim();
+    const spoken = String(text || "").replace(/\\*\\*/g, "").replace(/[`#*_>]/g, " ").replace(/\\s+/g, " ").trim();
     if (!spoken) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(spoken);
@@ -48,47 +79,65 @@
   } else {
     micButton.addEventListener("click", () => {
       if (listening && recognition) {
-        recognition.stop();
+        // หยุดฟังด้วยตนเอง: หากมีข้อความแล้ว จะเริ่มนับช่วงเงียบ 5 วินาทีต่อ
+        try { recognition.stop(); } catch (_) {}
         return;
       }
+      clearVoiceSilenceTimer();
+      voiceTranscript = "";
+      voiceSubmitted = false;
+      input.value = "";
       try {
         recognition = new SpeechRecognitionAPI();
         recognition.lang = "th-TH";
-        recognition.continuous = false;
-        recognition.interimResults = false;
+        recognition.continuous = true;
+        recognition.interimResults = true;
         recognition.maxAlternatives = 1;
         recognition.onstart = () => {
           listening = true;
           micButton.textContent = "⏹️ หยุดฟัง";
           micButton.setAttribute("aria-pressed", "true");
-          setVoiceStatus("กำลังฟัง... พูดคำถามภาษาไทยได้เลย");
+          setVoiceStatus("กำลังฟัง... พูดคำถามได้ต่อเนื่อง ระบบจะรอ 5 วินาทีหลังหยุดพูดก่อนส่ง");
         };
         recognition.onresult = event => {
-          const transcript = event.results?.[0]?.[0]?.transcript?.trim() || "";
-          if (!transcript) {
-            setVoiceStatus("ไม่ได้ยินข้อความ กรุณาลองพูดอีกครั้ง");
-            return;
+          let combined = "";
+          for (let index = 0; index < event.results.length; index += 1) {
+            const result = event.results[index];
+            if (result && result[0]?.transcript) combined += result[0].transcript + " ";
           }
+          const transcript = combined.trim();
+          if (!transcript) return;
+          voiceTranscript = transcript;
           input.value = transcript;
-          setVoiceStatus("รับข้อความแล้ว กำลังส่งคำถาม...");
-          form.requestSubmit();
+          restartVoiceSilenceTimer();
         };
         recognition.onerror = event => {
           const messages = {
             "not-allowed": "ยังไม่ได้รับอนุญาตใช้ไมโครโฟน กรุณาอนุญาตในเบราว์เซอร์",
-            "no-speech": "ไม่ได้ยินเสียงพูด กรุณาลองใหม่",
+            "no-speech": "ยังไม่ได้ยินเสียงพูด กรุณาพูดคำถามแล้วลองใหม่",
             "audio-capture": "ไม่พบไมโครโฟนที่ใช้งานได้",
             "network": "การรับเสียงขัดข้อง กรุณาตรวจสอบเครือข่าย"
           };
-          setVoiceStatus(messages[event.error] || "รับเสียงไม่สำเร็จ กรุณาลองใหม่");
+          if (event.error === "no-speech" && voiceTranscript.trim()) {
+            restartVoiceSilenceTimer();
+          } else {
+            clearVoiceSilenceTimer();
+            setVoiceStatus(messages[event.error] || "รับเสียงไม่สำเร็จ กรุณาลองใหม่");
+          }
         };
         recognition.onend = () => {
           listening = false;
           micButton.textContent = "🎙️ พูดถาม AI";
           micButton.setAttribute("aria-pressed", "false");
+          // บางเบราว์เซอร์หยุด SpeechRecognition เองเมื่อเว้นช่วงพูด
+          // จึงคงตัวจับเวลาไว้ และส่งเมื่อครบ 5 วินาทีจากผลเสียงล่าสุด
+          if (voiceTranscript.trim() && !voiceSubmitted && !voiceSilenceTimer) {
+            restartVoiceSilenceTimer();
+          }
         };
         recognition.start();
       } catch (_) {
+        clearVoiceSilenceTimer();
         setVoiceStatus("เปิดไมโครโฟนไม่สำเร็จ กรุณาลองใหม่");
       }
     });
@@ -103,8 +152,16 @@
   });
   stopVoiceButton.addEventListener("click", () => {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    if (listening && recognition) recognition.stop();
-    setVoiceStatus("หยุดเสียงแล้ว");
+    clearVoiceSilenceTimer();
+    voiceTranscript = "";
+    voiceSubmitted = true;
+    if (listening && recognition) {
+      try { recognition.abort(); } catch (_) {}
+    }
+    listening = false;
+    micButton.textContent = "🎙️ พูดถาม AI";
+    micButton.setAttribute("aria-pressed", "false");
+    setVoiceStatus("หยุดการฟังและยกเลิกคำถามเสียงแล้ว");
   });
   const cropInput = document.getElementById("gemini-crop");
   let history = [];
