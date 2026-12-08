@@ -128,7 +128,7 @@ import { GoogleGenAI } from "https://esm.sh/@google/genai@3.2.0";
 
     const ai = new GoogleGenAI({
       apiKey: data.token,
-      httpOptions: { apiVersion: "v1beta" }
+      httpOptions: { apiVersion: "v1alpha" }
     });
 
     liveSession = await ai.live.connect({
