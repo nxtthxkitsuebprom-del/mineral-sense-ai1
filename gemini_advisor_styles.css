@@ -209,3 +209,46 @@
   .gemini-chat-form { grid-template-columns: 1fr; }
   .gemini-chat-form button { width: 100%; }
 }
+
+
+/* Voice conversation controls */
+.gemini-voice-controls {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:10px 0 4px;
+}
+.gemini-voice-controls .gemini-voice-button {
+  min-height:42px;
+  padding:9px 15px;
+  border:1px solid #b8d9c8;
+  border-radius:22px;
+  background:linear-gradient(135deg,#176348,#087f5b);
+  color:#fff!important;
+  font:500 14px 'Kanit',sans-serif;
+  cursor:pointer;
+}
+.gemini-voice-controls .gemini-voice-button.secondary {
+  background:#f1f8f4;
+  color:#17583f!important;
+}
+.gemini-voice-controls .gemini-voice-button[aria-pressed=true] {
+  box-shadow:0 0 0 3px #8dc8aa66;
+  border-color:#087f5b;
+}
+.gemini-voice-controls .gemini-voice-button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+.gemini-voice-status {
+  flex:1 1 220px;
+  color:#526b5d!important;
+  font-size:12px;
+  line-height:1.5;
+}
+@media(max-width:600px) {
+  .gemini-voice-controls {display:grid;grid-template-columns:1fr 1fr}
+  .gemini-voice-controls .gemini-voice-button {width:100%;min-height:44px;padding:8px}
+  .gemini-voice-status {grid-column:1/-1}
+}
